@@ -1,0 +1,91 @@
+import { useCallback } from 'react';
+
+interface PlaybackControlsProps {
+    playing: boolean;
+    onTogglePlay: () => void;
+    onRestart: () => void;
+    speed: number;
+    onSpeedChange: (speed: number) => void;
+    currentTime: number;
+    totalDuration: number;
+    onSeek: (time: number) => void;
+    disabled: boolean;
+}
+
+const SPEED_OPTIONS = [0.25, 0.5, 1, 1.5, 2];
+
+export default function PlaybackControls({
+    playing,
+    onTogglePlay,
+    onRestart,
+    speed,
+    onSpeedChange,
+    currentTime,
+    totalDuration,
+    onSeek,
+    disabled,
+}: PlaybackControlsProps) {
+    const progress = totalDuration > 0 ? (currentTime / totalDuration) * 100 : 0;
+
+    const handleSeek = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+        const fraction = parseFloat(e.target.value) / 100;
+        onSeek(fraction * totalDuration);
+    }, [totalDuration, onSeek]);
+
+    const formatTime = (ms: number) => {
+        const s = Math.floor(ms / 1000);
+        const ms_ = Math.floor(ms % 1000);
+        return `${s}.${ms_.toString().padStart(3, '0')}s`;
+    };
+
+    return (
+        <div className="playback-controls">
+            <div className="controls-row">
+                <button
+                    className="control-btn"
+                    onClick={onRestart}
+                    disabled={disabled}
+                    title="Restart"
+                >
+                    ⏮
+                </button>
+                <button
+                    className="control-btn play-btn"
+                    onClick={onTogglePlay}
+                    disabled={disabled}
+                    title={playing ? 'Pause' : 'Play'}
+                >
+                    {playing ? '⏸' : '▶'}
+                </button>
+
+                <div className="speed-selector">
+                    {SPEED_OPTIONS.map(s => (
+                        <button
+                            key={s}
+                            className={`speed-btn ${speed === s ? 'active' : ''}`}
+                            onClick={() => onSpeedChange(s)}
+                            disabled={disabled}
+                        >
+                            {s}×
+                        </button>
+                    ))}
+                </div>
+            </div>
+
+            <div className="timeline-row">
+                <span className="time-label">{formatTime(currentTime)}</span>
+                <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="0.1"
+                    value={progress}
+                    onChange={handleSeek}
+                    className="timeline-slider"
+                    disabled={disabled}
+                />
+                <span className="time-label">{formatTime(totalDuration)}</span>
+            </div>
+        </div>
+    );
+}

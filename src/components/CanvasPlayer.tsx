@@ -1,0 +1,111 @@
+import { useRef, useEffect, useCallback } from 'react';
+import type { AnimatedVectorDrawable, ColorOverrides } from '../parser/types';
+import { applyAnimations } from '../engine/animator';
+import { renderFrame } from '../engine/renderer';
+
+interface CanvasPlayerProps {
+    avd: AnimatedVectorDrawable | null;
+    colorOverrides: ColorOverrides;
+    playing: boolean;
+    speed: number;
+    currentTime: number;
+    onTimeUpdate: (time: number) => void;
+    canvasSize?: number;
+}
+
+export default function CanvasPlayer({
+    avd,
+    colorOverrides,
+    playing,
+    speed,
+    currentTime,
+    onTimeUpdate,
+    canvasSize = 320,
+}: CanvasPlayerProps) {
+    const canvasRef = useRef<HTMLCanvasElement>(null);
+    const animFrameRef = useRef<number>(0);
+    const lastTimestampRef = useRef<number>(0);
+    const accumulatedTimeRef = useRef<number>(0);
+
+    const draw = useCallback((time: number) => {
+        if (!avd || !canvasRef.current) return;
+
+        const ctx = canvasRef.current.getContext('2d');
+        if (!ctx) return;
+
+        // Apply animations at the given time
+        const animatedDrawable = avd.animations.length > 0
+            ? applyAnimations(avd, time)
+            : avd.drawable;
+
+        renderFrame(ctx, animatedDrawable, canvasSize, canvasSize, colorOverrides);
+    }, [avd, colorOverrides, canvasSize]);
+
+    // Animation loop
+    useEffect(() => {
+        if (!playing || !avd) return;
+
+        accumulatedTimeRef.current = currentTime;
+        lastTimestampRef.current = 0;
+
+        const tick = (timestamp: number) => {
+            if (lastTimestampRef.current === 0) {
+                lastTimestampRef.current = timestamp;
+            }
+
+            const delta = (timestamp - lastTimestampRef.current) * speed;
+            lastTimestampRef.current = timestamp;
+            accumulatedTimeRef.current += delta;
+
+            // Loop animation
+            const totalDuration = avd.totalDuration;
+            if (totalDuration > 0) {
+                accumulatedTimeRef.current = accumulatedTimeRef.current % totalDuration;
+            }
+
+            onTimeUpdate(accumulatedTimeRef.current);
+            draw(accumulatedTimeRef.current);
+
+            animFrameRef.current = requestAnimationFrame(tick);
+        };
+
+        animFrameRef.current = requestAnimationFrame(tick);
+
+        return () => {
+            if (animFrameRef.current) {
+                cancelAnimationFrame(animFrameRef.current);
+            }
+        };
+    }, [playing, avd, speed, draw, onTimeUpdate]);
+
+    // Draw on non-playing state / time scrub
+    useEffect(() => {
+        if (!playing && avd) {
+            draw(currentTime);
+        }
+    }, [playing, avd, currentTime, draw]);
+
+    // Initial draw when AVD loads
+    useEffect(() => {
+        if (avd) {
+            draw(0);
+        }
+    }, [avd, draw]);
+
+    return (
+        <div className="canvas-container">
+            <canvas
+                ref={canvasRef}
+                width={canvasSize}
+                height={canvasSize}
+                className="avd-canvas"
+            />
+            {!avd && (
+                <div className="canvas-placeholder">
+                    <span className="placeholder-icon">🎨</span>
+                    <span>Upload a file to preview</span>
+                </div>
+            )}
+        </div>
+    );
+}
