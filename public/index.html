@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Android AVD Collection</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-color: #202124;
+            --surface-color: #303134;
+            --primary-color: #8ab4f8;
+            --text-color: #e8eaed;
+            --secondary-text: #9aa0a6;
+            --border-color: #5f6368;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- Sidebar Navigation --- */
+        .sidebar {
+            width: 70px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 20px;
+            border-right: 1px solid var(--border-color);
+        }
+
+        .nav-item {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            margin-bottom: 20px;
+            cursor: pointer;
+            color: var(--secondary-text);
+        }
+
+        .nav-item.active {
+            color: var(--primary-color);
+            background: rgba(138, 180, 248, 0.1);
+        }
+
+        /* --- Main Content Area --- */
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Header / Search */
+        .header {
+            padding: 20px 40px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .search-bar {
+            background: var(--surface-color);
+            border: 1px solid transparent;
+            border-radius: 24px;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            width: 100%;
+            max-width: 600px;
+            color: var(--text-color);
+        }
+
+        .search-bar input {
+            background: transparent;
+            border: none;
+            color: white;
+            margin-left: 10px;
+            width: 100%;
+            font-size: 16px;
+            outline: none;
+        }
+
+        /* Icon Grid */
+        .scroll-area {
+            overflow-y: auto;
+            padding: 40px;
+            flex-grow: 1;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 20px;
+        }
+
+        .icon-card {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .icon-card:hover {
+            background: var(--surface-color);
+            border-color: var(--primary-color);
+        }
+
+        .icon-card img {
+            width: 48px;
+            height: 48px;
+            filter: invert(1);
+            /* Invert black SVGs to white for dark mode */
+            margin-bottom: 15px;
+        }
+
+        .icon-name {
+            font-size: 12px;
+            color: var(--secondary-text);
+            text-align: center;
+        }
+
+        /* --- Right Details Panel --- */
+        .details-panel {
+            width: 360px;
+            background: var(--bg-color);
+            border-left: 1px solid var(--border-color);
+            padding: 24px;
+
+            /* Slide Animation Properties */
+            position: fixed;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            transform: translateX(100%);
+            /* Start hidden off-screen */
+            transition: transform 0.3s cubic-bezier(0.4, 0.0, 0.2, 1);
+            z-index: 100;
+            box-shadow: -4px 0 24px rgba(0, 0, 0, 0.3);
+
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .details-panel.open {
+            transform: translateX(0);
+            /* Slide in */
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .preview-box {
+            background: #000;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .preview-box img {
+            width: 64px;
+            height: 64px;
+            filter: invert(1);
+        }
+
+        .btn-download {
+            background: var(--primary-color);
+            color: #202124;
+            border: none;
+            border-radius: 24px;
+            padding: 12px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            margin-bottom: 24px;
+            transition: opacity 0.2s;
+        }
+
+        .btn-download:hover {
+            opacity: 0.9;
+        }
+
+        .code-block {
+            background: var(--surface-color);
+            padding: 16px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 12px;
+            color: var(--text-color);
+            overflow-x: auto;
+            white-space: pre-wrap;
+            margin-top: 10px;
+        }
+
+        h3 {
+            margin: 0 0 8px 0;
+            font-size: 16px;
+        }
+
+        p {
+            color: var(--secondary-text);
+            font-size: 14px;
+            margin-top: 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="nav-item active"><span class="material-icons-round">grid_view</span></div>
+        <div class="nav-item"><span class="material-icons-round">info</span></div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="header">
+            <span class="material-icons-round" style="color:white">search</span>
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Search icons (e.g., 'loading', 'check')">
+            </div>
+        </div>
+
+        <div class="scroll-area">
+            <div class="grid-container" id="iconGrid">
+                <!-- Icons will be injected here by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Details Panel -->
+    <div class="details-panel" id="detailsPanel">
+        <div class="panel-header">
+            <h2 id="detailTitle" style="margin:0">Icon Name</h2>
+            <span class="material-icons-round" style="cursor:pointer" onclick="closePanel()">close</span>
+        </div>
+
+        <div class="preview-box">
+            <img id="detailImage" src="" alt="Preview">
+            <!-- Note: In a real app, you might use a GIF here to show animation -->
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <h3>Description</h3>
+            <p id="detailDesc">Animated vector drawable for Android.</p>
+        </div>
+
+        <button class="btn-download" onclick="downloadCurrentIcon()">
+            <span class="material-icons-round">download</span>
+            Download XML
+        </button>
+
+        <div style="margin-top: 20px;">
+            <h3>Usage (Jetpack Compose)</h3>
+            <div class="code-block">
+                Icon(
+                painter = rememberAnimatedVectorPainter(
+                animatedImageVector = AnimatedImageVector.animatedVectorResource(R.drawable.<span
+                    id="codeName">name</span>),
+                atEnd = isAtEnd
+                ),
+                contentDescription = null
+                )
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA MOCKUP ---
+        // In a real scenario, this data might come from a JSON file.
+        // 'preview': path to an SVG/PNG to show on the web.
+        // 'xmlContent': The actual Android XML code.
+        const iconsDB = [
+            {
+                id: "anim_check",
+                name: "Check Mark",
+                tags: "done, verify, complete",
+                preview: "https://fonts.gstatic.com/s/i/materialiconsround/check/v15/24px.svg", // Using static Google Font SVG as placeholder
+                xmlContent: `<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+            <path android:name="check" android:pathData="M9,16.17L4.83,12l-1.42,1.41L9,19 21,7l-1.41,-1.41z" android:fillColor="#ffffff"/>
+        </vector>
+    </aapt:attr>
+    <!-- Animation data would go here -->
+</animated-vector>`
+            },
+            {
+                id: "anim_heart",
+                name: "Heart Beat",
+                tags: "love, like, favorite",
+                preview: "https://fonts.gstatic.com/s/i/materialiconsround/favorite/v15/24px.svg",
+                xmlContent: `<animated-vector xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Heart animation XML content -->
+</animated-vector>`
+            },
+            {
+                id: "anim_sync",
+                name: "Sync Loader",
+                tags: "loading, refresh, wait",
+                preview: "https://fonts.gstatic.com/s/i/materialiconsround/sync/v15/24px.svg",
+                xmlContent: `<animated-vector xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Sync animation XML content -->
+</animated-vector>`
+            },
+            {
+                id: "anim_settings",
+                name: "Settings Spin",
+                tags: "cog, gear, options",
+                preview: "https://fonts.gstatic.com/s/i/materialiconsround/settings/v15/24px.svg",
+                xmlContent: `<animated-vector>...</animated-vector>`
+            },
+            {
+                id: "anim_wifi",
+                name: "Wifi Search",
+                tags: "internet, connection",
+                preview: "https://fonts.gstatic.com/s/i/materialiconsround/wifi/v15/24px.svg",
+                xmlContent: `<animated-vector>...</animated-vector>`
+            }
+        ];
+
+        let currentSelectedIcon = null;
+
+        // --- FUNCTIONS ---
+
+        function renderIcons(filterText = "") {
+            const grid = document.getElementById('iconGrid');
+            grid.innerHTML = ""; // Clear existing
+
+            const filtered = iconsDB.filter(icon => {
+                const searchStr = (icon.name + " " + icon.tags).toLowerCase();
+                return searchStr.includes(filterText.toLowerCase());
+            });
+
+            filtered.forEach(icon => {
+                const card = document.createElement('div');
+                card.className = 'icon-card';
+                card.innerHTML = `
+                    <img src="${icon.preview}" alt="${icon.name}">
+                    <div class="icon-name">${icon.name}</div>
+                `;
+                card.onclick = () => selectIcon(icon);
+                grid.appendChild(card);
+            });
+        }
+
+        function selectIcon(icon) {
+            // Toggle Logic: If clicking the same icon, close the panel.
+            if (currentSelectedIcon && currentSelectedIcon.id === icon.id) {
+                closePanel();
+                return;
+            }
+
+            currentSelectedIcon = icon;
+            const panel = document.getElementById('detailsPanel');
+
+            // Populate Data
+            document.getElementById('detailTitle').innerText = icon.name;
+            document.getElementById('detailImage').src = icon.preview;
+            document.getElementById('codeName').innerText = icon.id;
+
+            // Show Panel
+            panel.classList.add('open');
+        }
+
+        function closePanel() {
+            document.getElementById('detailsPanel').classList.remove('open');
+            currentSelectedIcon = null;
+        }
+
+        function downloadCurrentIcon() {
+            if (!currentSelectedIcon) return;
+
+            // Create a blob from the text content
+            const blob = new Blob([currentSelectedIcon.xmlContent], { type: "text/xml" });
+            const url = URL.createObjectURL(blob);
+
+            // Create a hidden link to trigger download
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${currentSelectedIcon.id}.xml`;
+            document.body.appendChild(a);
+            a.click();
+
+            // Cleanup
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // --- INITIALIZATION ---
+
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            renderIcons(e.target.value);
+        });
+
+        // Initial Render
+        renderIcons();
+
+    </script>
+</body>
+
+</html>
