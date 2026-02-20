@@ -1,0 +1,8 @@
+[
+  { "file": "/samples/playtopause.shapeshifter", "name": "Play to Pause" },
+  { "file": "/samples/animated_check.xml", "name": "Animated Check" },
+  { "file": "/samples/heartbreak.shapeshifter", "name": "Heartbreak" },
+  { "file": "/samples/searchtoclose.shapeshifter", "name": "Search to Close" },
+  { "file": "/samples/visibilitystrike.shapeshifter", "name": "Visibility Strike" },
+  { "file": "/samples/morphinganimals.shapeshifter", "name": "Morphing Animals" }
+]

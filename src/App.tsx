@@ -29,10 +29,20 @@ export default function App() {
     // Load built-in samples on mount
     useEffect(() => {
         const loadSamples = async () => {
-            const sampleFiles = [
-                { file: '/samples/playtopause.shapeshifter', name: 'Play to Pause' },
-                { file: '/samples/animated_check.xml', name: 'Animated Check' },
-            ];
+            type SampleEntry = { file: string; name: string };
+            let sampleFiles: SampleEntry[] = [];
+
+            try {
+                const resp = await fetch('/samples/icons.json');
+                if (!resp.ok) throw new Error(`Failed to load /samples/icons.json (${resp.status})`);
+                sampleFiles = await resp.json();
+            } catch (e) {
+                console.warn('Failed to load samples manifest, falling back to defaults:', e);
+                sampleFiles = [
+                    { file: '/samples/playtopause.shapeshifter', name: 'Play to Pause' },
+                    { file: '/samples/animated_check.xml', name: 'Animated Check' },
+                ];
+            }
 
             const loaded: IconEntry[] = [];
             for (const sample of sampleFiles) {
