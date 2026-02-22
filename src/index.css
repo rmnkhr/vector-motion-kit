@@ -47,7 +47,7 @@ body {
 }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Rubik', -apple-system, BlinkMacSystemFont, sans-serif;
   background: var(--bg-color);
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
@@ -73,8 +73,7 @@ body {
   flex-direction: column;
   align-items: center;
   padding-top: 20px;
-  border-right: 1px solid var(--border);
-  background: var(--bg-color);
+  background: var(--panel-bg);
   flex-shrink: 0;
   gap: 8px;
 }
@@ -117,8 +116,8 @@ body {
   display: flex;
   align-items: center;
   gap: 24px;
-  padding: 16px 32px;
-  border-bottom: 1px solid var(--border);
+  height: 88px;
+  padding: 0 32px;
   flex-shrink: 0;
 }
 
@@ -156,17 +155,18 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
-  background: var(--surface-color);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 8px 16px;
+  background: var(--panel-bg);
+  border-radius: 28px;
+  /* 56px / 2 for fully rounded, or leave as requested. 28px represents a pill shape */
+  height: 56px;
+  padding: 0 20px;
   flex: 1;
   max-width: 500px;
-  transition: border-color var(--transition);
+  transition: box-shadow var(--transition);
 }
 
 .search-bar:focus-within {
-  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
 }
 
 .search-bar input {
@@ -229,10 +229,11 @@ body {
 }
 
 .icon-card {
-  background: var(--surface-color);
-  border: 1px solid var(--border);
+  background: transparent;
+  border: 2px solid transparent;
   border-radius: var(--radius-md);
-  padding: 20px;
+  padding: 19px;
+  /* adjust padding to account for 2px border */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -242,14 +243,14 @@ body {
 }
 
 .icon-card:hover {
-  background: var(--hover-color);
-  border-color: var(--border-hover);
+  background: var(--surface-color);
+  border-color: transparent;
   transform: translateY(-2px);
 }
 
 .icon-card.selected {
   border-color: var(--accent);
-  background: var(--accent-surface);
+  background: var(--surface-color);
   box-shadow: 0 0 20px var(--accent-glow);
 }
 
@@ -275,7 +276,7 @@ body {
 
 .details-panel {
   width: 380px;
-  background: var(--bg-color);
+  background: var(--panel-bg);
   border-left: 1px solid var(--border);
   padding: 24px;
 

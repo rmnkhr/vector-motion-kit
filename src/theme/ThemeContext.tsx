@@ -13,6 +13,7 @@ export interface ThemeColors {
   iconSecondary: string;
   accent: string;
   accentVariant: string;
+  panelBg: string;
 }
 
 const LightTheme: ThemeColors = {
@@ -26,6 +27,7 @@ const LightTheme: ThemeColors = {
   iconSecondary: '#5F6368',
   accent: '#1A73E8',
   accentVariant: '#D2E3FC',
+  panelBg: '#F0F4FA',
 };
 
 const DarkTheme: ThemeColors = {
@@ -39,6 +41,7 @@ const DarkTheme: ThemeColors = {
   iconSecondary: '#9AA0A6',
   accent: '#8AB4F8',
   accentVariant: '#1F3A5F',
+  panelBg: '#1E1F20',
 };
 
 function getThemeColors(mode: ThemeMode): ThemeColors {
@@ -92,6 +95,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     root.style.setProperty('--icon-secondary', c.iconSecondary);
     root.style.setProperty('--accent', c.accent);
     root.style.setProperty('--accent-variant', c.accentVariant);
+    root.style.setProperty('--panel-bg', c.panelBg);
 
     // Derived variables
     root.style.setProperty('--accent-glow', hexToRgba(c.accent, 0.25));
