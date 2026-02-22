@@ -28,12 +28,28 @@ export default function CanvasPlayer({
     const lastTimestampRef = useRef<number>(0);
     const accumulatedTimeRef = useRef<number>(0);
     const { colors } = useTheme();
+    const dprRef = useRef<number>(window.devicePixelRatio || 1);
+
+    // Set up HiDPI canvas dimensions
+    useEffect(() => {
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const dpr = window.devicePixelRatio || 1;
+        dprRef.current = dpr;
+        canvas.width = canvasSize * dpr;
+        canvas.height = canvasSize * dpr;
+    }, [canvasSize]);
 
     const draw = useCallback((time: number) => {
         if (!avd || !canvasRef.current) return;
 
         const ctx = canvasRef.current.getContext('2d');
         if (!ctx) return;
+
+        const dpr = dprRef.current;
+
+        // Reset transform then apply DPR scale for crisp HiDPI rendering
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
         // Apply animations at the given time
         const animatedDrawable = avd.animations.length > 0
@@ -100,6 +116,7 @@ export default function CanvasPlayer({
                 ref={canvasRef}
                 width={canvasSize}
                 height={canvasSize}
+                style={{ width: canvasSize, height: canvasSize }}
                 className="avd-canvas"
             />
             {!avd && (
