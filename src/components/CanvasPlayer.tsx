@@ -2,6 +2,7 @@ import { useRef, useEffect, useCallback } from 'react';
 import type { AnimatedVectorDrawable, ColorOverrides } from '../parser/types';
 import { applyAnimations } from '../engine/animator';
 import { renderFrame } from '../engine/renderer';
+import { useTheme } from '../theme/ThemeContext';
 
 interface CanvasPlayerProps {
     avd: AnimatedVectorDrawable | null;
@@ -26,6 +27,7 @@ export default function CanvasPlayer({
     const animFrameRef = useRef<number>(0);
     const lastTimestampRef = useRef<number>(0);
     const accumulatedTimeRef = useRef<number>(0);
+    const { colors } = useTheme();
 
     const draw = useCallback((time: number) => {
         if (!avd || !canvasRef.current) return;
@@ -38,8 +40,8 @@ export default function CanvasPlayer({
             ? applyAnimations(avd, time)
             : avd.drawable;
 
-        renderFrame(ctx, animatedDrawable, canvasSize, canvasSize, colorOverrides);
-    }, [avd, colorOverrides, canvasSize]);
+        renderFrame(ctx, animatedDrawable, canvasSize, canvasSize, colorOverrides, undefined, colors.icon);
+    }, [avd, colorOverrides, canvasSize, colors.icon]);
 
     // Animation loop
     useEffect(() => {

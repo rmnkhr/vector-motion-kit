@@ -35,7 +35,7 @@ const DarkTheme: ThemeColors = {
   primary: '#EDEDED',
   secondary: '#9AA0A6',
   outline: '#3C4043',
-  icon: '#EDEDED',
+  icon: '#C5C7C5',
   iconSecondary: '#9AA0A6',
   accent: '#8AB4F8',
   accentVariant: '#1F3A5F',

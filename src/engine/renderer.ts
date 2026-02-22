@@ -11,6 +11,7 @@ export function renderFrame(
     canvasHeight: number,
     colorOverrides?: ColorOverrides,
     bgColor?: string,
+    defaultFillColor?: string,
 ) {
     ctx.clearRect(0, 0, canvasWidth, canvasHeight);
 
@@ -32,7 +33,7 @@ export function renderFrame(
         ctx.globalAlpha = drawable.alpha;
     }
 
-    drawChildren(ctx, drawable.children, colorOverrides);
+    drawChildren(ctx, drawable.children, colorOverrides, defaultFillColor);
 
     ctx.restore();
 }
@@ -41,14 +42,15 @@ function drawChildren(
     ctx: CanvasRenderingContext2D,
     children: VNode[],
     colorOverrides?: ColorOverrides,
+    defaultFillColor?: string,
 ) {
     for (const child of children) {
         switch (child.type) {
             case 'group':
-                drawGroup(ctx, child, colorOverrides);
+                drawGroup(ctx, child, colorOverrides, defaultFillColor);
                 break;
             case 'path':
-                drawPath(ctx, child, colorOverrides);
+                drawPath(ctx, child, colorOverrides, defaultFillColor);
                 break;
             case 'clip-path':
                 applyClipPath(ctx, child);
@@ -61,6 +63,7 @@ function drawGroup(
     ctx: CanvasRenderingContext2D,
     group: VGroup,
     colorOverrides?: ColorOverrides,
+    defaultFillColor?: string,
 ) {
     ctx.save();
 
@@ -70,7 +73,7 @@ function drawGroup(
     ctx.scale(group.scaleX, group.scaleY);
     ctx.translate(-group.pivotX, -group.pivotY);
 
-    drawChildren(ctx, group.children, colorOverrides);
+    drawChildren(ctx, group.children, colorOverrides, defaultFillColor);
 
     ctx.restore();
 }
@@ -79,6 +82,7 @@ function drawPath(
     ctx: CanvasRenderingContext2D,
     path: VPath,
     colorOverrides?: ColorOverrides,
+    defaultFillColor?: string,
 ) {
     if (!path.pathData) return;
 
@@ -126,7 +130,7 @@ function drawPath(
         }
     }
 
-    // Determine colors (check overrides first)
+    // Determine colors (check overrides first, then defaultFillColor)
     let fillColor = path.fillColor;
     let strokeColor = path.strokeColor;
 
@@ -136,6 +140,11 @@ function drawPath(
             if (overrides.fillColor) fillColor = overrides.fillColor;
             if (overrides.strokeColor) strokeColor = overrides.strokeColor;
         }
+    }
+
+    // Apply default fill color from theme if no explicit user override
+    if (defaultFillColor && fillColor && !(colorOverrides?.get(path.name || '')?.fillColor)) {
+        fillColor = defaultFillColor;
     }
 
     // Set fill rule

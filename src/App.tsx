@@ -4,7 +4,7 @@ import { parseAvdXml } from './parser/avdParser';
 import { parseShapeShifterJson } from './parser/shapeshifterParser';
 import { exportAvdXml } from './export/avdExporter';
 import CanvasPlayer from './components/CanvasPlayer';
-import FileUploader from './components/FileUploader';
+
 import PlaybackControls from './components/PlaybackControls';
 import ColorEditor from './components/ColorEditor';
 import IconCard from './components/IconCard';
@@ -69,25 +69,7 @@ export default function App() {
         loadSamples();
     }, []);
 
-    const handleFileLoaded = useCallback((content: string, fileName: string, fileType: 'xml' | 'json') => {
-        try {
-            const avd = fileType === 'json'
-                ? parseShapeShifterJson(content)
-                : parseAvdXml(content);
-            const newEntry: IconEntry = {
-                id: `${fileName}-${Date.now()}`,
-                name: fileName.replace(/\.\w+$/, '').replace(/[_-]/g, ' '),
-                fileName,
-                avd,
-            };
-            setIcons(prev => [...prev, newEntry]);
-            // Auto-select newly uploaded icon
-            selectIcon(newEntry);
-        } catch (e) {
-            console.error('Failed to parse file:', e);
-            alert(`Failed to parse file: ${(e as Error).message}`);
-        }
-    }, []);
+
 
     const selectIcon = useCallback((icon: IconEntry) => {
         if (selectedIcon?.id === icon.id) {
@@ -170,6 +152,8 @@ export default function App() {
                         <path d="M3 3h8v8H3V3zm0 10h8v8H3v-8zm10-10h8v8h-8V3zm0 10h8v8h-8v-8z" />
                     </svg>
                 </div>
+                <div className="sidebar-spacer" />
+                <ThemeToggle />
             </nav>
 
             {/* Main content */}
@@ -195,9 +179,6 @@ export default function App() {
 
                 {/* Content area */}
                 <div className="scroll-area">
-                    {/* Upload drop zone (always visible at top) */}
-                    <FileUploader onFileLoaded={handleFileLoaded} />
-
                     {/* Icon grid */}
                     <div className="grid-container">
                         {filteredIcons.map(icon => (
@@ -276,8 +257,6 @@ export default function App() {
                 )}
             </div>
 
-            {/* Theme toggle — bottom-left corner */}
-            <ThemeToggle />
         </div>
     );
 }

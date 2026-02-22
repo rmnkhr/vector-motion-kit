@@ -1,6 +1,7 @@
 import { useRef, useEffect } from 'react';
 import type { IconEntry } from '../App';
 import { renderFrame } from '../engine/renderer';
+import { useTheme } from '../theme/ThemeContext';
 
 interface IconCardProps {
     icon: IconEntry;
@@ -10,6 +11,7 @@ interface IconCardProps {
 
 export default function IconCard({ icon, isSelected, onClick }: IconCardProps) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
+    const { colors } = useTheme();
 
     useEffect(() => {
         const canvas = canvasRef.current;
@@ -18,8 +20,8 @@ export default function IconCard({ icon, isSelected, onClick }: IconCardProps) {
         if (!ctx) return;
 
         // Draw the static (time=0) frame as a thumbnail
-        renderFrame(ctx, icon.avd.drawable, 48, 48);
-    }, [icon]);
+        renderFrame(ctx, icon.avd.drawable, 48, 48, undefined, undefined, colors.icon);
+    }, [icon, colors.icon]);
 
     return (
         <div
