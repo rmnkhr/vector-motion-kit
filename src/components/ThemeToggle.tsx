@@ -1,14 +1,14 @@
 import { useTheme } from '../theme/ThemeContext';
 
 export default function ThemeToggle() {
-  const { mode, setMode } = useTheme();
+  const { mode, toggleMode } = useTheme();
 
   return (
     <button
       className="theme-toggle"
-      onClick={() => setMode(mode === 'light' ? 'dark' : 'light')}
-      title={mode === 'light' ? 'Перемкнути на темну тему' : 'Перемкнути на світлу тему'}
-      aria-label={mode === 'light' ? 'Перемкнути на темну тему' : 'Перемкнути на світлу тему'}
+      onClick={toggleMode}
+      title={mode === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
+      aria-label={mode === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
     >
       {mode === 'light' ? (
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
