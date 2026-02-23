@@ -56,8 +56,8 @@ export default function CanvasPlayer({
             ? applyAnimations(avd, time)
             : avd.drawable;
 
-        renderFrame(ctx, animatedDrawable, canvasSize, canvasSize, colorOverrides, undefined, colors.icon);
-    }, [avd, colorOverrides, canvasSize, colors.icon]);
+        renderFrame(ctx, animatedDrawable, canvasSize, canvasSize, colorOverrides, undefined, colors.onSurface);
+    }, [avd, colorOverrides, canvasSize, colors.onSurface]);
 
     // Animation loop
     useEffect(() => {

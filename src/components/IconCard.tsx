@@ -28,8 +28,8 @@ export default function IconCard({ icon, isSelected, onClick }: IconCardProps) {
         ctx.scale(dpr, dpr);
 
         // Draw the static (time=0) frame as a thumbnail
-        renderFrame(ctx, icon.avd.drawable, size, size, undefined, undefined, colors.icon);
-    }, [icon, colors.icon]);
+        renderFrame(ctx, icon.avd.drawable, size, size, undefined, undefined, colors.onSurface);
+    }, [icon, colors.onSurface]);
 
     return (
         <div

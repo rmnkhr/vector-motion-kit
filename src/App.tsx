@@ -148,9 +148,7 @@ export default function App() {
                     className="nav-item active"
                     title="Gallery"
                 >
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M3 3h8v8H3V3zm0 10h8v8H3v-8zm10-10h8v8h-8V3zm0 10h8v8h-8v-8z" />
-                    </svg>
+                    <span className="material-symbols-rounded">grid_view</span>
                 </div>
                 <div className="sidebar-spacer" />
                 <ThemeToggle />
@@ -161,13 +159,11 @@ export default function App() {
                 {/* Header */}
                 <header className="header">
                     <div className="logo">
-                        <span className="logo-icon">▶</span>
+                        <span className="logo-icon material-symbols-rounded">animation</span>
                         <h1>Vector Motion Kit</h1>
                     </div>
                     <div className="search-bar">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" opacity="0.5">
-                            <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
-                        </svg>
+                        <span className="material-symbols-rounded" style={{ opacity: 0.5, fontSize: 18 }}>search</span>
                         <input
                             type="text"
                             placeholder="Search icons..."
@@ -203,7 +199,9 @@ export default function App() {
             <div className={`details-panel ${panelOpen ? 'open' : ''}`}>
                 <div className="panel-header">
                     <h2>{selectedIcon?.name || 'Icon'}</h2>
-                    <button className="close-btn" onClick={closePanel}>✕</button>
+                    <button className="close-btn" onClick={closePanel}>
+                        <span className="material-symbols-rounded" style={{ fontSize: 18 }}>close</span>
+                    </button>
                 </div>
 
                 {selectedIcon && (
@@ -250,7 +248,7 @@ export default function App() {
                         />
 
                         <button className="btn-export" onClick={handleExport}>
-                            <span>📥</span>
+                            <span className="material-symbols-rounded" style={{ fontSize: 18 }}>download</span>
                             Export AVD XML
                         </button>
                     </>

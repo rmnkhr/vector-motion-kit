@@ -47,7 +47,7 @@ export default function PlaybackControls({
                     disabled={disabled}
                     title="Restart"
                 >
-                    ⏮
+                    <span className="material-symbols-rounded">skip_previous</span>
                 </button>
                 <button
                     className="control-btn play-btn"
@@ -55,7 +55,7 @@ export default function PlaybackControls({
                     disabled={disabled}
                     title={playing ? 'Pause' : 'Play'}
                 >
-                    {playing ? '⏸' : '▶'}
+                    <span className="material-symbols-rounded">{playing ? 'pause' : 'play_arrow'}</span>
                 </button>
 
                 <div className="speed-selector">
