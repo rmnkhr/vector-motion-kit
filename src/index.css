@@ -246,7 +246,7 @@ body {
 
 .icon-card:hover {
   background-color: var(--surface-container-low);
-  transform: translateY(-2px);
+  transform: scale(1.05);
 }
 
 .icon-card.selected {
@@ -420,6 +420,9 @@ body {
 
 .play-btn:hover:not(:disabled) {
   transform: scale(1.05);
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  filter: brightness(1.1);
 }
 
 .speed-selector {
