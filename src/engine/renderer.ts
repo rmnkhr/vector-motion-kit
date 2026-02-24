@@ -142,19 +142,32 @@ function drawPath(
         }
     }
 
-    // Apply default fill color from theme if no explicit user override
+    // Apply default theme color if no explicit user override
     if (defaultFillColor && fillColor && !(colorOverrides?.get(path.name || '')?.fillColor)) {
         fillColor = defaultFillColor;
+    }
+    if (defaultFillColor && strokeColor && !(colorOverrides?.get(path.name || '')?.strokeColor)) {
+        strokeColor = defaultFillColor;
     }
 
     // Set fill rule
     const fillRule = path.fillType === 'evenOdd' ? 'evenodd' : 'nonzero';
 
     // Handle trimPath
-    if (path.trimPathStart !== 0 || path.trimPathEnd !== 1) {
+    const hasTrim = path.trimPathStart !== 0 || path.trimPathEnd !== 1;
+    if (hasTrim) {
+        const totalLength = measurePathLength(path.pathData);
+        const visible = (path.trimPathEnd - path.trimPathStart) * totalLength;
+
+        // Fully hidden — skip rendering entirely
+        if (visible <= 0 || totalLength <= 0) return;
+
+        const gap = totalLength - visible;
+        const offset = (path.trimPathStart + path.trimPathOffset) * totalLength;
+
         ctx.save();
-        ctx.setLineDash(computeTrimDash(path));
-        ctx.lineDashOffset = -computeTrimOffset(path);
+        ctx.setLineDash([visible, gap]);
+        ctx.lineDashOffset = -offset;
     }
 
     // Fill
@@ -180,7 +193,7 @@ function drawPath(
     }
 
     // Restore trimPath
-    if (path.trimPathStart !== 0 || path.trimPathEnd !== 1) {
+    if (hasTrim) {
         ctx.restore();
     }
 }
@@ -227,22 +240,12 @@ function drawArc(path2d: Path2D, args: number[]) {
     path2d.lineTo(x, y);
 }
 
-// ─── Trim Path calculations ───
+// ─── Path length measurement ───
 
-function computeTrimDash(path: VPath): number[] {
-    // Approximate total path length (we use a large value as estimate)
-    const totalLength = 10000;
-    const start = path.trimPathStart * totalLength;
-    const end = path.trimPathEnd * totalLength;
-    const visible = end - start;
+// Reuse a single SVGPathElement for measuring path length (avoids DOM churn)
+const _svgPathEl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
 
-    if (visible <= 0) return [0, totalLength];
-    return [visible, totalLength - visible];
-}
-
-function computeTrimOffset(path: VPath): number {
-    const totalLength = 10000;
-    const start = path.trimPathStart * totalLength;
-    const offset = path.trimPathOffset * totalLength;
-    return start + offset;
+function measurePathLength(pathData: string): number {
+    _svgPathEl.setAttribute('d', pathData);
+    return _svgPathEl.getTotalLength();
 }
