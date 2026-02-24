@@ -371,6 +371,11 @@ body {
   background-image: linear-gradient(var(--md-sys-elevation-1), var(--md-sys-elevation-1));
 }
 
+.controls-top-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
 .controls-row {
   display: flex;
   align-items: center;
@@ -399,6 +404,16 @@ body {
 .control-btn:disabled {
   opacity: 0.3;
   cursor: not-allowed;
+}
+
+.control-btn--active {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.control-btn--active:hover:not(:disabled) {
+  background: var(--md-sys-color-secondary-container);
+  filter: brightness(1.08);
 }
 
 .play-btn {

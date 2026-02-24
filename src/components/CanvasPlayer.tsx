@@ -8,9 +8,11 @@ interface CanvasPlayerProps {
     avd: AnimatedVectorDrawable | null;
     colorOverrides: ColorOverrides;
     playing: boolean;
+    loop: boolean;
     speed: number;
     currentTime: number;
     onTimeUpdate: (time: number) => void;
+    onEnded?: () => void;
     canvasSize?: number;
 }
 
@@ -18,9 +20,11 @@ export default function CanvasPlayer({
     avd,
     colorOverrides,
     playing,
+    loop,
     speed,
     currentTime,
     onTimeUpdate,
+    onEnded,
     canvasSize = 320,
 }: CanvasPlayerProps) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -75,10 +79,20 @@ export default function CanvasPlayer({
             lastTimestampRef.current = timestamp;
             accumulatedTimeRef.current += delta;
 
-            // Loop animation
             const totalDuration = avd.totalDuration;
-            if (totalDuration > 0) {
-                accumulatedTimeRef.current = accumulatedTimeRef.current % totalDuration;
+
+            if (totalDuration > 0 && accumulatedTimeRef.current >= totalDuration) {
+                if (loop) {
+                    // Wrap around
+                    accumulatedTimeRef.current = accumulatedTimeRef.current % totalDuration;
+                } else {
+                    // Clamp to end and stop
+                    accumulatedTimeRef.current = totalDuration;
+                    onTimeUpdate(accumulatedTimeRef.current);
+                    draw(accumulatedTimeRef.current);
+                    onEnded?.();
+                    return; // Don't request next frame
+                }
             }
 
             onTimeUpdate(accumulatedTimeRef.current);
@@ -94,7 +108,7 @@ export default function CanvasPlayer({
                 cancelAnimationFrame(animFrameRef.current);
             }
         };
-    }, [playing, avd, speed, draw, onTimeUpdate]);
+    }, [playing, avd, speed, loop, draw, onTimeUpdate, onEnded]);
 
     // Draw on non-playing state / time scrub
     useEffect(() => {

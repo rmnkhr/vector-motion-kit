@@ -4,6 +4,8 @@ interface PlaybackControlsProps {
     playing: boolean;
     onTogglePlay: () => void;
     onRestart: () => void;
+    loop: boolean;
+    onLoopToggle: () => void;
     speed: number;
     onSpeedChange: (speed: number) => void;
     currentTime: number;
@@ -18,6 +20,8 @@ export default function PlaybackControls({
     playing,
     onTogglePlay,
     onRestart,
+    loop,
+    onLoopToggle,
     speed,
     onSpeedChange,
     currentTime,
@@ -40,6 +44,19 @@ export default function PlaybackControls({
 
     return (
         <div className="playback-controls">
+            {/* Top row: repeat button pushed to the right */}
+            <div className="controls-top-row">
+                <button
+                    className={`control-btn${loop ? ' control-btn--active' : ''}`}
+                    onClick={onLoopToggle}
+                    disabled={disabled}
+                    title={loop ? 'Repeat: On' : 'Repeat: Off'}
+                >
+                    <span className="material-symbols-rounded">repeat</span>
+                </button>
+            </div>
+
+            {/* Bottom row: restart + play + speed selector */}
             <div className="controls-row">
                 <button
                     className="control-btn"
@@ -72,6 +89,7 @@ export default function PlaybackControls({
                 </div>
             </div>
 
+            {/* Timeline */}
             <div className="timeline-row">
                 <span className="time-label">{formatTime(currentTime)}</span>
                 <input

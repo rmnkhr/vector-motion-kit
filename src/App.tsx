@@ -21,6 +21,7 @@ export default function App() {
     const [icons, setIcons] = useState<IconEntry[]>([]);
     const [selectedIcon, setSelectedIcon] = useState<IconEntry | null>(null);
     const [playing, setPlaying] = useState(false);
+    const [loop, setLoop] = useState(true);
     const [speed, setSpeed] = useState(1);
     const [currentTime, setCurrentTime] = useState(0);
     const [colorOverrides, setColorOverrides] = useState<ColorOverrides>(new Map());
@@ -98,6 +99,14 @@ export default function App() {
     const handleRestart = useCallback(() => {
         setCurrentTime(0);
         setPlaying(true);
+    }, []);
+
+    const handleLoopToggle = useCallback(() => {
+        setLoop(l => !l);
+    }, []);
+
+    const handleEnded = useCallback(() => {
+        setPlaying(false);
     }, []);
 
     const handleSeek = useCallback((time: number) => {
@@ -211,9 +220,11 @@ export default function App() {
                                 avd={selectedIcon.avd}
                                 colorOverrides={colorOverrides}
                                 playing={playing}
+                                loop={loop}
                                 speed={speed}
                                 currentTime={currentTime}
                                 onTimeUpdate={handleTimeUpdate}
+                                onEnded={handleEnded}
                                 canvasSize={200}
                             />
                         </div>
@@ -222,6 +233,8 @@ export default function App() {
                             playing={playing}
                             onTogglePlay={handleTogglePlay}
                             onRestart={handleRestart}
+                            loop={loop}
+                            onLoopToggle={handleLoopToggle}
                             speed={speed}
                             onSpeedChange={setSpeed}
                             currentTime={currentTime}
