@@ -143,7 +143,12 @@ export default function App() {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = selectedIcon.fileName.replace(/\.\w+$/, '') + '_modified.xml';
+        // Use the vector drawable name (e.g. "searchtoclose") or fallback to icon name
+        const animName = (selectedIcon.avd.drawable.name || selectedIcon.name)
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '_')
+            .replace(/^_|_$/g, '');
+        a.download = `avd_${animName}.xml`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);

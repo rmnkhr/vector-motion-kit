@@ -1,6 +1,7 @@
 // ─── Core Vector Drawable Model ───
 
 export interface VectorDrawable {
+    name?: string;
     width: number;
     height: number;
     viewportWidth: number;

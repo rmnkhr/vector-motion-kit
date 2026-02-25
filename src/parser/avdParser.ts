@@ -162,6 +162,7 @@ function parseKeyframes(el: Element): Keyframe[] {
 
 function parseVector(el: Element): VectorDrawable {
     return {
+        name: attr(el, 'android:name') || undefined,
         width: parseDp(attr(el, 'android:width') || '24dp'),
         height: parseDp(attr(el, 'android:height') || '24dp'),
         viewportWidth: numAttr(el, 'android:viewportWidth', 24),

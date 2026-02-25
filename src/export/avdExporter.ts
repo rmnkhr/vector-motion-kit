@@ -15,12 +15,12 @@ export function exportAvdXml(
     const hasAnimations = avd.animations.length > 0;
 
     if (hasAnimations) {
-        lines.push('<?xml version="1.0" encoding="utf-8"?>');
-        lines.push('<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"');
+        lines.push('<animated-vector');
+        lines.push('    xmlns:android="http://schemas.android.com/apk/res/android"');
         lines.push('    xmlns:aapt="http://schemas.android.com/aapt">');
         lines.push('');
         lines.push('    <aapt:attr name="android:drawable">');
-        writeVector(lines, drawable, colorOverrides, '        ');
+        writeVector(lines, drawable, colorOverrides, '        ', false);
         lines.push('    </aapt:attr>');
         lines.push('');
 
@@ -32,7 +32,7 @@ export function exportAvdXml(
             if (targetAnim.animators.length === 1) {
                 writeObjectAnimator(lines, targetAnim.animators[0], '            ');
             } else {
-                lines.push('            <set android:ordering="together">');
+                lines.push('            <set>');
                 for (const anim of targetAnim.animators) {
                     writeObjectAnimator(lines, anim, '                ');
                 }
@@ -46,8 +46,7 @@ export function exportAvdXml(
 
         lines.push('</animated-vector>');
     } else {
-        lines.push('<?xml version="1.0" encoding="utf-8"?>');
-        writeVector(lines, drawable, colorOverrides, '');
+        writeVector(lines, drawable, colorOverrides, '', true);
     }
 
     return lines.join('\n');
@@ -58,8 +57,15 @@ function writeVector(
     drawable: VectorDrawable,
     colorOverrides: ColorOverrides | undefined,
     indent: string,
+    withNamespace: boolean,
 ) {
-    lines.push(`${indent}<vector xmlns:android="http://schemas.android.com/apk/res/android"`);
+    lines.push(`${indent}<vector`);
+    if (withNamespace) {
+        lines.push(`${indent}    xmlns:android="http://schemas.android.com/apk/res/android"`);
+    }
+    if (drawable.name) {
+        lines.push(`${indent}    android:name="${drawable.name}"`);
+    }
     lines.push(`${indent}    android:width="${drawable.width}dp"`);
     lines.push(`${indent}    android:height="${drawable.height}dp"`);
     lines.push(`${indent}    android:viewportWidth="${drawable.viewportWidth}"`);
@@ -167,8 +173,9 @@ function writeObjectAnimator(
     attrs += `\n${indent}    android:duration="${anim.duration}"`;
     if (anim.startOffset > 0) attrs += `\n${indent}    android:startOffset="${anim.startOffset}"`;
     if (anim.valueType === 'pathType') attrs += `\n${indent}    android:valueType="pathType"`;
+    if (anim.valueType === 'floatType') attrs += `\n${indent}    android:valueType="floatType"`;
     if (anim.interpolator && anim.interpolator !== 'linear') {
-        attrs += `\n${indent}    android:interpolator="@android:interpolator/${anim.interpolator}"`;
+        attrs += `\n${indent}    android:interpolator="${toAndroidInterpolatorRef(anim.interpolator)}"`;
     }
     if (anim.repeatCount !== 0) {
         attrs += `\n${indent}    android:repeatCount="${anim.repeatCount === -1 ? 'infinite' : anim.repeatCount}"`;
@@ -178,6 +185,37 @@ function writeObjectAnimator(
     }
 
     lines.push(`${indent}<objectAnimator${attrs} />`);
+}
+
+/**
+ * Map normalized interpolator names back to their full Android resource refs.
+ * Some use @android:anim/ prefix (legacy), most use @android:interpolator/.
+ */
+const ANIM_NS_INTERPOLATORS: Record<string, string> = {
+    'accelerate_decelerate_interpolator': '@android:anim/accelerate_decelerate_interpolator',
+    'accelerate_interpolator': '@android:anim/accelerate_interpolator',
+    'decelerate_interpolator': '@android:anim/decelerate_interpolator',
+    'anticipate_interpolator': '@android:anim/anticipate_interpolator',
+    'overshoot_interpolator': '@android:anim/overshoot_interpolator',
+    'anticipate_overshoot_interpolator': '@android:anim/anticipate_overshoot_interpolator',
+    'bounce_interpolator': '@android:anim/bounce_interpolator',
+    'cycle_interpolator': '@android:anim/cycle_interpolator',
+    'linear_interpolator': '@android:anim/linear_interpolator',
+};
+
+function toAndroidInterpolatorRef(name: string): string {
+    // Check if already a full ref
+    if (name.startsWith('@android:')) return name;
+
+    // Check if it's a legacy @android:anim/ interpolator (with _interpolator suffix)
+    if (ANIM_NS_INTERPOLATORS[name]) return ANIM_NS_INTERPOLATORS[name];
+
+    // Try adding _interpolator suffix
+    const withSuffix = name + '_interpolator';
+    if (ANIM_NS_INTERPOLATORS[withSuffix]) return ANIM_NS_INTERPOLATORS[withSuffix];
+
+    // Default: use @android:interpolator/ prefix
+    return `@android:interpolator/${name}`;
 }
 
 function toAndroidColor(color: string): string {

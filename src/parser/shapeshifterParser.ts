@@ -28,6 +28,7 @@ export function parseShapeShifterJson(json: string): AnimatedVectorDrawable {
 
 function parseVectorLayer(layer: Record<string, unknown>): VectorDrawable {
     return {
+        name: (layer.name as string) || undefined,
         width: (layer.width as number) || 24,
         height: (layer.height as number) || 24,
         viewportWidth: (layer.width as number) || 24,
