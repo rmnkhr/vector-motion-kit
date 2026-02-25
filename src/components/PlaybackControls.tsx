@@ -14,7 +14,7 @@ interface PlaybackControlsProps {
     disabled: boolean;
 }
 
-const SPEED_OPTIONS = [0.25, 0.5, 1, 1.5, 2];
+const SPEED_OPTIONS = [0.25, 0.5, 1];
 
 export default function PlaybackControls({
     playing,

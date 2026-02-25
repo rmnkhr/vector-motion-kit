@@ -94,8 +94,12 @@ export default function App() {
     }, []);
 
     const handleTogglePlay = useCallback(() => {
+        // If currently paused and animation has reached the end, reset to start
+        if (!playing && selectedIcon && currentTime >= selectedIcon.avd.totalDuration) {
+            setCurrentTime(0);
+        }
         setPlaying(p => !p);
-    }, []);
+    }, [playing, selectedIcon, currentTime]);
 
     const handleRestart = useCallback(() => {
         setCurrentTime(0);
