@@ -1,12 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="24" height="24"><svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="24" height="24"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g clip-path="url(#clip0_11_2)">
-<rect width="24" height="24" rx="4" fill="#0165F0"></rect>
-<path d="M4.9142 6.33021L9.9142 3.27466C11.1946 2.49216 12.8054 2.49216 14.0858 3.27466L19.0858 6.33021C20.2748 7.05683 21 8.34987 21 9.74334V15.5279C21 17.043 20.144 18.428 18.7889 19.1056L13.8871 21.5565C12.7061 22.1469 11.3099 22.1166 10.1557 21.4754L5.05743 18.643C3.78757 17.9375 3 16.5991 3 15.1464V9.74334C3 8.34987 3.72518 7.05683 4.9142 6.33021Z" stroke="white" stroke-width="2"></path>
+<g clip-path="url(#clip0_12_23)">
+<path d="M3.96678 5.74156L9.96678 2.20009C11.2212 1.45971 12.7788 1.45971 14.0332 2.2001L20.0332 5.74156C21.2521 6.46098 22 7.77094 22 9.18627V15.6604C22 17.1953 21.1217 18.5949 19.7395 19.2624L13.8351 22.1138C12.6822 22.6706 11.3325 22.6418 10.2043 22.0365L4.10873 18.7657C2.81024 18.0689 2 16.7146 2 15.241V9.18627C2 7.77094 2.74793 6.46098 3.96678 5.74156Z" fill="#0165F0" stroke="white" stroke-width="2"></path>
 <ellipse cx="6" cy="12" rx="1" ry="2" fill="white"></ellipse>
 <ellipse cx="9" cy="13" rx="1" ry="2" fill="white"></ellipse>
 </g>
 <defs>
-<clipPath id="clip0_11_2">
+<clipPath id="clip0_12_23">
 <rect width="24" height="24" fill="white"></rect>
 </clipPath>
 </defs>
