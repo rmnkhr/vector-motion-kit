@@ -255,22 +255,26 @@ export default function App() {
                             disabled={false}
                         />
 
-                        <div className="info-grid">
-                            <div className="info-card">
-                                <span className="info-label">Viewport</span>
-                                <span className="info-value">{selectedIcon.avd.drawable.viewportWidth}×{selectedIcon.avd.drawable.viewportHeight}</span>
-                            </div>
-                            <div className="info-card">
-                                <span className="info-label">Duration</span>
-                                <span className="info-value">{selectedIcon.avd.totalDuration}ms</span>
+                        <div className="info-grid-box">
+                            <div className="info-grid">
+                                <div className="info-card">
+                                    <span className="info-label">Viewport</span>
+                                    <span className="info-value">{selectedIcon.avd.drawable.viewportWidth}×{selectedIcon.avd.drawable.viewportHeight}</span>
+                                </div>
+                                <div className="info-card">
+                                    <span className="info-label">Duration</span>
+                                    <span className="info-value">{selectedIcon.avd.totalDuration}ms</span>
+                                </div>
                             </div>
                         </div>
 
-                        <ColorEditor
-                            drawable={selectedIcon.avd.drawable}
-                            colorOverrides={colorOverrides}
-                            onColorChange={handleColorChange}
-                        />
+                        <div className="color-editor-box">
+                            <ColorEditor
+                                drawable={selectedIcon.avd.drawable}
+                                colorOverrides={colorOverrides}
+                                onColorChange={handleColorChange}
+                            />
+                        </div>
 
                         <button className="btn-export" onClick={handleExport}>
                             <span className="material-symbols-rounded" style={{ fontSize: 18 }}>download</span>

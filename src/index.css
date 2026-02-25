@@ -514,6 +514,13 @@ body {
 
 /* ─── Info Grid ─── */
 
+.info-grid-box {
+  background-color: var(--md-sys-color-surface);
+  border-radius: 16px;
+  padding: 12px;
+  background-image: linear-gradient(var(--md-sys-elevation-2), var(--md-sys-elevation-2));
+}
+
 .info-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -546,6 +553,13 @@ body {
 }
 
 /* ─── Color Editor ─── */
+
+.color-editor-box {
+  background-color: var(--md-sys-color-surface);
+  border-radius: 16px;
+  padding: 12px;
+  background-image: linear-gradient(var(--md-sys-elevation-2), var(--md-sys-elevation-2));
+}
 
 .color-editor {
   display: flex;
