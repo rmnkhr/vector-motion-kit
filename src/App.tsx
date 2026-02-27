@@ -28,6 +28,7 @@ export default function App() {
     const [colorOverrides, setColorOverrides] = useState<ColorOverrides>(new Map());
     const [searchQuery, setSearchQuery] = useState('');
     const [panelOpen, setPanelOpen] = useState(false);
+    const [activePage, setActivePage] = useState<'gallery' | 'docs'>('gallery');
 
     // Load built-in samples on mount
     useEffect(() => {
@@ -164,10 +165,18 @@ export default function App() {
             {/* Sidebar nav */}
             <nav className="sidebar">
                 <div
-                    className="nav-item active"
-                    title="Gallery"
+                    className={`nav-item ${activePage === 'gallery' ? 'active' : ''}`}
+                    onClick={() => setActivePage('gallery')}
                 >
                     <span className="material-symbols-rounded">grid_view</span>
+                    <span className="nav-label">icons</span>
+                </div>
+                <div
+                    className={`nav-item ${activePage === 'docs' ? 'active' : ''}`}
+                    onClick={() => setActivePage('docs')}
+                >
+                    <span className="material-symbols-rounded">code</span>
+                    <span className="nav-label">Develop</span>
                 </div>
                 <div className="sidebar-spacer" />
                 <ThemeToggle />
@@ -175,45 +184,62 @@ export default function App() {
 
             {/* Main content */}
             <div className="main-content">
-                {/* Header */}
-                <header className="header">
-                    <div className="logo">
-                        <span className="logo-icon">
-                            <LogoIcon className="logo-svg" />
-                        </span>
-                        <h1>Vector Motion Kit</h1>
-                    </div>
-                    <div className="search-bar">
-                        <span className="material-symbols-rounded" style={{ opacity: 0.5, fontSize: 18 }}>search</span>
-                        <input
-                            type="text"
-                            placeholder="Search icons..."
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                        />
-                    </div>
-                </header>
+                {activePage === 'gallery' ? (
+                    <>
+                        {/* Header */}
+                        <header className="header">
+                            <div className="logo">
+                                <span className="logo-icon">
+                                    <LogoIcon className="logo-svg" />
+                                </span>
+                                <h1>Vector Motion Kit</h1>
+                            </div>
+                            <div className="search-bar">
+                                <span className="material-symbols-rounded" style={{ opacity: 0.5, fontSize: 18 }}>search</span>
+                                <input
+                                    type="text"
+                                    placeholder="Search icons..."
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                />
+                            </div>
+                        </header>
 
-                {/* Content area */}
-                <div className="scroll-area">
-                    {/* Icon grid */}
-                    <div className="grid-container">
-                        {filteredIcons.map(icon => (
-                            <IconCard
-                                key={icon.id}
-                                icon={icon}
-                                isSelected={selectedIcon?.id === icon.id}
-                                onClick={() => selectIcon(icon)}
-                            />
-                        ))}
-                    </div>
+                        {/* Content area */}
+                        <div className="scroll-area">
+                            {/* Icon grid */}
+                            <div className="grid-container">
+                                {filteredIcons.map(icon => (
+                                    <IconCard
+                                        key={icon.id}
+                                        icon={icon}
+                                        isSelected={selectedIcon?.id === icon.id}
+                                        onClick={() => selectIcon(icon)}
+                                    />
+                                ))}
+                            </div>
 
-                    {icons.length === 0 && (
-                        <div className="empty-state">
-                            <p>Loading sample icons...</p>
+                            {icons.length === 0 && (
+                                <div className="empty-state">
+                                    <p>Loading sample icons...</p>
+                                </div>
+                            )}
                         </div>
-                    )}
-                </div>
+                    </>
+                ) : (
+                    <div className="docs-content">
+                        <div className="docs-header">
+                            <h1>Documentation</h1>
+                        </div>
+                        <div className="docs-body">
+                            <iframe
+                                src="/docs/how-to-use-avd.md"
+                                title="How to use AVD"
+                                style={{ width: '100%', height: '100%', border: 'none' }}
+                            />
+                        </div>
+                    </div>
+                )}
             </div>
 
             {/* Right details panel (slide-in) */}
