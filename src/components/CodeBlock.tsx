@@ -5,7 +5,7 @@ interface CodeBlockProps {
     language?: string;
 }
 
-const kotlinKeywords = [
+const kotlinKeywords = new Set([
     'val', 'var', 'fun', 'class', 'interface', 'object', 'companion', 'data',
     'sealed', 'abstract', 'open', 'override', 'private', 'public', 'internal',
     'protected', 'lateinit', 'suspend', 'inline', 'noinline', 'crossinline',
@@ -14,84 +14,107 @@ const kotlinKeywords = [
     'throw', 'try', 'catch', 'finally', 'true', 'false', 'null', 'is', 'as',
     'package', 'import', 'const', 'typealias', 'vararg', 'expect', 'actual',
     'it'
-];
+]);
 
-const kotlinFunctions = [
+const kotlinFunctions = new Set([
     'remember', 'mutableStateOf', 'mutableState', 'rememberAnimatedVectorPainter',
     'animatedVectorResource'
-];
+]);
 
-const kotlinTypes = [
+const kotlinTypes = new Set([
     'Int', 'Long', 'Short', 'Byte', 'Float', 'Double', 'Boolean', 'Char',
     'String', 'Unit', 'Nothing', 'Any', 'List', 'Map', 'Set', 'Array',
-    'AnimatedImageVector', 'Icon', 'IconButton', 'Row', 'Switch',
-    'Alignment', 'MutableState', 'Painter', 'State', 'Composable'
-];
+    'AnimatedImageVector', 'Icon', 'IconButton', 'Image', 'Row', 'Switch',
+    'Alignment', 'MutableState', 'Painter', 'State', 'Composable',
+    'ContentScale', 'Modifier'
+]);
 
-const kotlinObjects = ['R'];
+const kotlinObjects = new Set(['R']);
 
-function highlightKotlin(code: string): string {
-    // Create a placeholder map to protect already-highlighted spans
-    const placeholders: string[] = [];
-    let placeholderIndex = 0;
-
-    function protect(match: string): string {
-        placeholders.push(match);
-        return `__PLACEHOLDER_${placeholderIndex++}__`;
-    }
-
-    function restore(html: string): string {
-        return html.replace(/__PLACEHOLDER_(\d+)__/g, (_, i) => placeholders[parseInt(i)]);
-    }
-
-    let html = code
+function escapeHtml(text: string): string {
+    return text
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;');
+}
 
-    // Strings - protect first
-    html = html.replace(/("(?:[^"\\]|\\.)*")/g, protect);
+function highlightKotlin(code: string): string {
+    const tokens: Array<{ type: string; value: string }> = [];
+    let remaining = code;
 
-    // Comments - protect
-    html = html.replace(/(\/\/.*$)/gm, protect);
+    while (remaining.length > 0) {
+        // Check for string literals
+        const stringMatch = remaining.match(/^("(?:[^"\\]|\\.)*")/);
+        if (stringMatch) {
+            tokens.push({ type: 'string', value: stringMatch[1] });
+            remaining = remaining.slice(stringMatch[1].length);
+            continue;
+        }
 
-    // Annotations - protect
-    html = html.replace(/(@\w+)/g, protect);
+        // Check for comments
+        const commentMatch = remaining.match(/^(\/\/.*$)/m);
+        if (commentMatch) {
+            tokens.push({ type: 'comment', value: commentMatch[1] });
+            remaining = remaining.slice(commentMatch[1].length);
+            continue;
+        }
 
-    // Object references like R.drawable
-    kotlinObjects.forEach(obj => {
-        const regex = new RegExp(`\\b(${obj})(\\.)`, 'g');
-        html = html.replace(regex, '<span class="token object">$1</span>$2');
-    });
+        // Check for annotations
+        const annotationMatch = remaining.match(/^(@\w+)/);
+        if (annotationMatch) {
+            tokens.push({ type: 'annotation', value: annotationMatch[1] });
+            remaining = remaining.slice(annotationMatch[1].length);
+            continue;
+        }
 
-    // Function calls from our list
-    kotlinFunctions.forEach(fn => {
-        const regex = new RegExp(`\\b(${fn})(\\s*\\()`, 'g');
-        html = html.replace(regex, '<span class="token function">$1</span>$2');
-    });
+        // Check for identifiers, keywords, types, etc.
+        const wordMatch = remaining.match(/^([a-zA-Z_][a-zA-Z0-9_]*)/);
+        if (wordMatch) {
+            const word = wordMatch[1];
+            let type = 'text';
+            if (kotlinKeywords.has(word)) type = 'keyword';
+            else if (kotlinTypes.has(word)) type = 'type';
+            else if (kotlinFunctions.has(word)) type = 'function';
+            else if (kotlinObjects.has(word)) type = 'object';
+            tokens.push({ type, value: word });
+            remaining = remaining.slice(word.length);
+            continue;
+        }
 
-    // Other function calls (words followed by parenthesis that aren't already wrapped)
-    html = html.replace(/(\w+)(\s*\()/g, (match, word, paren) => {
-        if (word.startsWith('__PLACEHOLDER')) return match;
-        return `<span class="token function">${word}</span>${paren}`;
-    });
+        // Check for numbers
+        const numberMatch = remaining.match(/^(\d+(?:\.\d+)?)/);
+        if (numberMatch) {
+            tokens.push({ type: 'number', value: numberMatch[1] });
+            remaining = remaining.slice(numberMatch[1].length);
+            continue;
+        }
 
-    // Types
-    kotlinTypes.forEach(type => {
-        const regex = new RegExp(`\\b(${type})\\b`, 'g');
-        html = html.replace(regex, '<span class="token type">$1</span>');
-    });
+        // Check for function calls (word followed by parenthesis)
+        const funcCallMatch = remaining.match(/^([a-zA-Z_][a-zA-Z0-9_]*)\s*(\()/);
+        if (funcCallMatch && !kotlinKeywords.has(funcCallMatch[1])) {
+            tokens.push({ type: 'function', value: funcCallMatch[1] });
+            tokens.push({ type: 'text', value: funcCallMatch[2] });
+            remaining = remaining.slice(funcCallMatch[0].length);
+            continue;
+        }
 
-    // Keywords
-    kotlinKeywords.forEach(keyword => {
-        const regex = new RegExp(`\\b(${keyword})\\b`, 'g');
-        html = html.replace(regex, '<span class="token keyword">$1</span>');
-    });
+        // Single character
+        tokens.push({ type: 'text', value: remaining[0] });
+        remaining = remaining.slice(1);
+    }
 
-    // Numbers
-    html = html.replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="token number">$1</span>');
+    // Build HTML
+    let html = '';
+    for (let i = 0; i < tokens.length; i++) {
+        const token = tokens[i];
+        if (token.type === 'text') {
+            html += escapeHtml(token.value);
+        } else {
+            html += `<span class="token ${token.type}">${escapeHtml(token.value)}</span>`;
+        }
+    }
 
-    return restore(html);
+    return html;
 }
 
 export default function CodeBlock({ code, language = 'kotlin' }: CodeBlockProps) {
@@ -107,10 +130,9 @@ export default function CodeBlock({ code, language = 'kotlin' }: CodeBlockProps)
         }
     }, [code]);
 
-    const highlightedCode = language === 'kotlin' ? highlightKotlin(code) : code
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
+    const highlightedCode = language === 'kotlin' 
+        ? highlightKotlin(code) 
+        : escapeHtml(code);
 
     return (
         <div className="code-block">

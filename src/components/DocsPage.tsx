@@ -1,36 +1,42 @@
 import CodeBlock from './CodeBlock';
 
 const buttonClickCode = `@Composable
-fun FavoriteIcon() {
+fun PlayAvdOnClickOnce() {
     val image = AnimatedImageVector.animatedVectorResource(
-        R.drawable.avd_favorite
+        R.drawable.ic_success_animated
     )
+    var atEnd by remember { mutableStateOf(false) }
 
-    var isFavorite by remember { mutableStateOf(false) }
-
-    Icon(
-        painter = rememberAnimatedVectorPainter(image, isFavorite),
-        contentDescription = "Favorite",
-        modifier = Modifier
-            .size(32.dp)
-            .clickable { isFavorite = !isFavorite }
+    Image(
+        painter = rememberAnimatedVectorPainter(image, atEnd),
+        contentDescription = "Success animation",
+        modifier = Modifier.clickable {
+            atEnd = true
+        },
+        contentScale = ContentScale.Fit
     )
 }`;
 
-const switchCode = `val image = AnimatedImageVector.animatedVectorResource(
-    R.drawable.avd_switch
-)
-var isOn by remember { mutableStateOf(false) }
+const switchCode = `@Composable
+fun AvdWithSwitch() {
+    val image = AnimatedImageVector.animatedVectorResource(
+        R.drawable.ic_toggle_animated
+    )
+    var isOn by remember { mutableStateOf(false) }
 
-Row(verticalAlignment = Alignment.CenterVertically) {
-    Icon(
-        painter = rememberAnimatedVectorPainter(image, isOn),
-        contentDescription = "Animated Switch"
-    )
-    Switch(
-        checked = isOn,
-        onCheckedChange = { isOn = it }
-    )
+    Row(verticalAlignment = Alignment.CenterVertically) {
+
+        Image(
+            painter = rememberAnimatedVectorPainter(image, isOn),
+            contentDescription = "Toggle animation",
+            contentScale = ContentScale.Fit
+        )
+
+        Switch(
+            checked = isOn,
+            onCheckedChange = { isOn = it }
+        )
+    }
 }`;
 
 export default function DocsPage() {
@@ -43,7 +49,7 @@ export default function DocsPage() {
             </p>
 
             <section className="docs-section">
-                <h2 className="docs-section-title">AVD for Button (One Click)</h2>
+                <h2 className="docs-section-title">Play AVD On Click Once</h2>
                 <p className="docs-text">
                     Animation plays once per click. Controlled by a Boolean state. Uses AnimatedImageVector and rememberAnimatedVectorPainter.
                 </p>
@@ -51,7 +57,7 @@ export default function DocsPage() {
             </section>
 
             <section className="docs-section">
-                <h2 className="docs-section-title">AVD for Switch (On / Off)</h2>
+                <h2 className="docs-section-title">AVD With Switch</h2>
                 <p className="docs-text">
                     Animation is controlled by Boolean state. Animates forward when ON. Animates backward when OFF.
                 </p>
