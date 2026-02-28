@@ -10,6 +10,7 @@ import PlaybackControls from './components/PlaybackControls';
 import ColorEditor from './components/ColorEditor';
 import IconCard from './components/IconCard';
 import ThemeToggle from './components/ThemeToggle';
+import DocsPage from './components/DocsPage';
 
 export interface IconEntry {
     id: string;
@@ -228,16 +229,7 @@ export default function App() {
                     </>
                 ) : (
                     <div className="docs-content">
-                        <div className="docs-header">
-                            <h1>Documentation</h1>
-                        </div>
-                        <div className="docs-body">
-                            <iframe
-                                src="/docs/how-to-use-avd.md"
-                                title="How to use AVD"
-                                style={{ width: '100%', height: '100%', border: 'none' }}
-                            />
-                        </div>
+                        <DocsPage />
                     </div>
                 )}
             </div>
