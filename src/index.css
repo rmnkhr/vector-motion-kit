@@ -66,13 +66,18 @@ body {
 .app {
   height: 100%;
   display: flex;
+  padding: 14px;
   overflow: hidden;
+  background:
+    radial-gradient(circle at top left, color-mix(in srgb, var(--md-sys-color-primary) 10%, transparent) 0%, transparent 45%),
+    var(--bg-color);
 }
 
 /* ─── Sidebar ─── */
 
 .sidebar {
   width: 80px;
+  margin-right: 14px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -81,6 +86,10 @@ body {
   flex-shrink: 0;
   gap: 12px;
   background-image: linear-gradient(var(--md-sys-elevation-2), var(--md-sys-elevation-2));
+  border-radius: 24px;
+  border: 1px solid color-mix(in srgb, var(--md-sys-color-outline) 35%, transparent);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
 }
 
 .nav-item {
@@ -128,6 +137,12 @@ body {
   flex-direction: column;
   min-width: 0;
   position: relative;
+  background-color: var(--md-sys-color-surface);
+  background-image: linear-gradient(var(--md-sys-elevation-1), var(--md-sys-elevation-1));
+  border-radius: 24px;
+  border: 1px solid color-mix(in srgb, var(--md-sys-color-outline) 30%, transparent);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
 }
 
 /* ─── Header ─── */
@@ -248,14 +263,15 @@ body {
 
 .grid-container {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  grid-template-columns: repeat(auto-fill, 120px);
+  justify-content: start;
   gap: 16px;
 }
 
 .icon-card {
-  background-color: transparent;
-  border: none;
-  border-radius: 16px;
+  background-color: var(--surface-container-low);
+  border: 1px solid color-mix(in srgb, var(--md-sys-color-outline) 18%, transparent);
+  border-radius: 14px;
   padding: 21px;
   display: flex;
   flex-direction: column;
@@ -266,12 +282,13 @@ body {
 }
 
 .icon-card:hover {
-  background-color: var(--surface-container-low);
+  background-color: var(--surface-container-high);
   transform: scale(1.05);
 }
 
 .icon-card.selected {
-  background-color: var(--surface-container-low);
+  background-color: var(--surface-container-high);
+  border-color: color-mix(in srgb, var(--md-sys-color-primary) 45%, transparent);
   color: var(--md-sys-color-on-surface);
 }
 
@@ -296,27 +313,35 @@ body {
 /* ─── Right Details Panel (slide-in) ─── */
 
 .details-panel {
-  width: 380px;
+  width: 0;
+  flex-shrink: 0;
   background-color: var(--md-sys-color-surface);
-  border-left: none;
-  padding: 24px;
-  position: fixed;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  transform: translateX(100%);
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  z-index: 100;
+  border: none;
+  border-radius: 24px;
+  padding: 0;
+  transform: translateX(28px);
+  transition:
+    transform 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.2s ease;
   display: flex;
   flex-direction: column;
   gap: 20px;
-  overflow-y: auto;
+  overflow-y: hidden;
   background-image: linear-gradient(var(--md-sys-elevation-1), var(--md-sys-elevation-1));
-  box-shadow: -4px 0 16px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+  border: 1px solid color-mix(in srgb, var(--md-sys-color-outline) 30%, transparent);
+  opacity: 0;
+  pointer-events: none;
 }
 
 .details-panel.open {
+  width: 380px;
+  margin-left: 14px;
+  padding: 24px;
   transform: translateX(0);
+  overflow-y: auto;
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .panel-header {

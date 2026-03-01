@@ -16,6 +16,8 @@ interface CanvasPlayerProps {
     canvasSize?: number;
 }
 
+const LOOP_DELAY_MS = 400;
+
 export default function CanvasPlayer({
     avd,
     colorOverrides,
@@ -31,6 +33,7 @@ export default function CanvasPlayer({
     const animFrameRef = useRef<number>(0);
     const lastTimestampRef = useRef<number>(0);
     const accumulatedTimeRef = useRef<number>(0);
+    const pauseUntilRef = useRef<number | null>(null);
     const { colors } = useTheme();
     const dprRef = useRef<number>(window.devicePixelRatio || 1);
 
@@ -69,8 +72,18 @@ export default function CanvasPlayer({
 
         accumulatedTimeRef.current = currentTime;
         lastTimestampRef.current = 0;
+        pauseUntilRef.current = null;
 
         const tick = (timestamp: number) => {
+            if (pauseUntilRef.current !== null) {
+                if (timestamp < pauseUntilRef.current) {
+                    animFrameRef.current = requestAnimationFrame(tick);
+                    return;
+                }
+                pauseUntilRef.current = null;
+                lastTimestampRef.current = timestamp;
+            }
+
             if (lastTimestampRef.current === 0) {
                 lastTimestampRef.current = timestamp;
             }
@@ -83,8 +96,14 @@ export default function CanvasPlayer({
 
             if (totalDuration > 0 && accumulatedTimeRef.current >= totalDuration) {
                 if (loop) {
-                    // Wrap around
-                    accumulatedTimeRef.current = accumulatedTimeRef.current % totalDuration;
+                    // Hold on the last frame briefly before restarting loop.
+                    accumulatedTimeRef.current = totalDuration;
+                    onTimeUpdate(accumulatedTimeRef.current);
+                    draw(accumulatedTimeRef.current);
+                    accumulatedTimeRef.current = 0;
+                    pauseUntilRef.current = timestamp + LOOP_DELAY_MS;
+                    animFrameRef.current = requestAnimationFrame(tick);
+                    return;
                 } else {
                     // Clamp to end and stop
                     accumulatedTimeRef.current = totalDuration;
