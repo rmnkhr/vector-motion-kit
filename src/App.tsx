@@ -237,7 +237,10 @@ export default function App() {
             {/* Right details panel (slide-in) */}
             <div className={`details-panel ${panelOpen ? 'open' : ''}`}>
                 <div className="panel-header">
-                    <h2>{selectedIcon?.name || 'Icon'}</h2>
+                    <div className="panel-title-wrap">
+                        <span className="panel-kicker">Details</span>
+                        <h2>{selectedIcon?.name || 'Icon'}</h2>
+                    </div>
                     <button className="close-btn" onClick={closePanel}>
                         <span className="material-symbols-rounded" style={{ fontSize: 18 }}>close</span>
                     </button>
@@ -245,7 +248,7 @@ export default function App() {
 
                 {selectedIcon && (
                     <>
-                        <div className="preview-box">
+                        <div className="preview-box detail-section">
                             <CanvasPlayer
                                 avd={selectedIcon.avd}
                                 colorOverrides={colorOverrides}
@@ -259,21 +262,23 @@ export default function App() {
                             />
                         </div>
 
-                        <PlaybackControls
-                            playing={playing}
-                            onTogglePlay={handleTogglePlay}
-                            onRestart={handleRestart}
-                            loop={loop}
-                            onLoopToggle={handleLoopToggle}
-                            speed={speed}
-                            onSpeedChange={setSpeed}
-                            currentTime={currentTime}
-                            totalDuration={selectedIcon.avd.totalDuration}
-                            onSeek={handleSeek}
-                            disabled={false}
-                        />
+                        <div className="detail-section">
+                            <PlaybackControls
+                                playing={playing}
+                                onTogglePlay={handleTogglePlay}
+                                onRestart={handleRestart}
+                                loop={loop}
+                                onLoopToggle={handleLoopToggle}
+                                speed={speed}
+                                onSpeedChange={setSpeed}
+                                currentTime={currentTime}
+                                totalDuration={selectedIcon.avd.totalDuration}
+                                onSeek={handleSeek}
+                                disabled={false}
+                            />
+                        </div>
 
-                        <div className="info-grid-box">
+                        <div className="info-grid-box detail-section">
                             <div className="info-grid">
                                 <div className="info-card">
                                     <span className="info-label">Viewport</span>
@@ -286,7 +291,7 @@ export default function App() {
                             </div>
                         </div>
 
-                        <div className="color-editor-box">
+                        <div className="color-editor-box detail-section">
                             <ColorEditor
                                 drawable={selectedIcon.avd.drawable}
                                 colorOverrides={colorOverrides}

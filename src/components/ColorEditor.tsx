@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import type { VectorDrawable, VNode, VPath, ColorOverrides } from '../parser/types';
+import { useTheme } from '../theme/ThemeContext';
 
 interface ColorEditorProps {
     drawable: VectorDrawable | null;
@@ -14,6 +15,8 @@ interface ColorEntry {
 }
 
 export default function ColorEditor({ drawable, colorOverrides, onColorChange }: ColorEditorProps) {
+    const { colors } = useTheme();
+
     const colorEntries = useMemo(() => {
         if (!drawable) return [];
         const entries: ColorEntry[] = [];
@@ -36,9 +39,10 @@ export default function ColorEditor({ drawable, colorOverrides, onColorChange }:
             <div className="color-list">
                 {colorEntries.map((entry, i) => {
                     const override = colorOverrides.get(entry.pathName);
-                    const currentColor = (entry.property === 'fillColor'
+                    const overrideColor = (entry.property === 'fillColor'
                         ? override?.fillColor
-                        : override?.strokeColor) || entry.originalColor;
+                        : override?.strokeColor);
+                    const currentColor = overrideColor || colors.onSurface || entry.originalColor;
 
                     return (
                         <div key={`${entry.pathName}-${entry.property}-${i}`} className="color-row">
@@ -90,13 +94,42 @@ function collectColors(children: VNode[], entries: ColorEntry[]) {
 
 function toHex6(color: string): string {
     if (!color) return '#000000';
-    let c = color.trim();
+    let c = color.trim().toLowerCase();
+
+    // Resource aliases often used in AVD XML.
+    const resourceMap: Record<string, string> = {
+        '@android:color/white': '#ffffff',
+        '@android:color/black': '#000000',
+        '@android:color/transparent': '#000000',
+        '@color/white': '#ffffff',
+        '@color/black': '#000000',
+        '@color/transparent': '#000000',
+    };
+    if (resourceMap[c]) return resourceMap[c];
+
+    // Common CSS named colors we expect in vector assets.
+    const namedMap: Record<string, string> = {
+        white: '#ffffff',
+        black: '#000000',
+        transparent: '#000000',
+    };
+    if (namedMap[c]) return namedMap[c];
+
     if (c.startsWith('#')) {
-        if (c.length === 9) c = '#' + c.slice(1, 7); // strip alpha
+        // #RGBA / #ARGB-like shorthand
+        if (c.length === 5) {
+            return `#${c[1]}${c[1]}${c[2]}${c[2]}${c[3]}${c[3]}`;
+        }
+        // #RGB
         if (c.length === 4) {
-            c = '#' + c[1] + c[1] + c[2] + c[2] + c[3] + c[3];
+            return `#${c[1]}${c[1]}${c[2]}${c[2]}${c[3]}${c[3]}`;
+        }
+        // #RRGGBBAA -> ignore alpha for picker
+        if (c.length === 9) {
+            return `#${c.slice(1, 7)}`;
         }
         if (c.length === 7) return c;
     }
+
     return '#000000';
 }
