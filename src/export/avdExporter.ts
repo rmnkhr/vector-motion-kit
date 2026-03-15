@@ -7,6 +7,7 @@ import type { AnimatedVectorDrawable, VectorDrawable, VNode, VGroup, VPath, Colo
 export function exportAvdXml(
     avd: AnimatedVectorDrawable,
     colorOverrides?: ColorOverrides,
+    options: { sizeDp?: number; tintColor?: string } = {},
 ): string {
     const lines: string[] = [];
     const drawable = avd.drawable;
@@ -20,7 +21,7 @@ export function exportAvdXml(
         lines.push('    xmlns:aapt="http://schemas.android.com/aapt">');
         lines.push('');
         lines.push('    <aapt:attr name="android:drawable">');
-        writeVector(lines, drawable, colorOverrides, '        ', false);
+        writeVector(lines, drawable, colorOverrides, options, '        ', false);
         lines.push('    </aapt:attr>');
         lines.push('');
 
@@ -46,7 +47,7 @@ export function exportAvdXml(
 
         lines.push('</animated-vector>');
     } else {
-        writeVector(lines, drawable, colorOverrides, '', true);
+        writeVector(lines, drawable, colorOverrides, options, '', true);
     }
 
     return lines.join('\n');
@@ -56,6 +57,7 @@ function writeVector(
     lines: string[],
     drawable: VectorDrawable,
     colorOverrides: ColorOverrides | undefined,
+    options: { sizeDp?: number; tintColor?: string },
     indent: string,
     withNamespace: boolean,
 ) {
@@ -66,12 +68,13 @@ function writeVector(
     if (drawable.name) {
         lines.push(`${indent}    android:name="${drawable.name}"`);
     }
-    lines.push(`${indent}    android:width="${drawable.width}dp"`);
-    lines.push(`${indent}    android:height="${drawable.height}dp"`);
+    const outSize = options.sizeDp ?? drawable.width;
+    lines.push(`${indent}    android:width="${outSize}dp"`);
+    lines.push(`${indent}    android:height="${outSize}dp"`);
     lines.push(`${indent}    android:viewportWidth="${drawable.viewportWidth}"`);
     lines.push(`${indent}    android:viewportHeight="${drawable.viewportHeight}">`);
 
-    writeChildren(lines, drawable.children, colorOverrides, indent + '    ');
+    writeChildren(lines, drawable.children, colorOverrides, options, indent + '    ');
 
     lines.push(`${indent}</vector>`);
 }
@@ -80,15 +83,16 @@ function writeChildren(
     lines: string[],
     children: VNode[],
     colorOverrides: ColorOverrides | undefined,
+    options: { sizeDp?: number; tintColor?: string },
     indent: string,
 ) {
     for (const child of children) {
         switch (child.type) {
             case 'group':
-                writeGroup(lines, child, colorOverrides, indent);
+                writeGroup(lines, child, colorOverrides, options, indent);
                 break;
             case 'path':
-                writePath(lines, child, colorOverrides, indent);
+                writePath(lines, child, colorOverrides, options, indent);
                 break;
             case 'clip-path':
                 writeClipPath(lines, child, indent);
@@ -101,6 +105,7 @@ function writeGroup(
     lines: string[],
     group: VGroup,
     colorOverrides: ColorOverrides | undefined,
+    options: { sizeDp?: number; tintColor?: string },
     indent: string,
 ) {
     let attrs = '';
@@ -114,7 +119,7 @@ function writeGroup(
     if (group.translateY !== 0) attrs += ` android:translateY="${group.translateY}"`;
 
     lines.push(`${indent}<group${attrs}>`);
-    writeChildren(lines, group.children, colorOverrides, indent + '    ');
+    writeChildren(lines, group.children, colorOverrides, options, indent + '    ');
     lines.push(`${indent}</group>`);
 }
 
@@ -122,6 +127,7 @@ function writePath(
     lines: string[],
     path: VPath,
     colorOverrides: ColorOverrides | undefined,
+    options: { sizeDp?: number; tintColor?: string },
     indent: string,
 ) {
     let fillColor = path.fillColor;
@@ -133,6 +139,11 @@ function writePath(
             if (overrides.fillColor) fillColor = overrides.fillColor;
             if (overrides.strokeColor) strokeColor = overrides.strokeColor;
         }
+    }
+
+    if (options.tintColor) {
+        if (fillColor) fillColor = options.tintColor;
+        if (strokeColor) strokeColor = options.tintColor;
     }
 
     // Convert web colors back to Android format if needed

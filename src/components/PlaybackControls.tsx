@@ -42,6 +42,8 @@ export default function PlaybackControls({
         return `${s}.${ms_.toString().padStart(3, '0')}s`;
     };
 
+    const timelineMarks = [0, 25, 50, 75, 100];
+
     return (
         <div className="playback-controls">
             {/* Top row: repeat button pushed to the right */}
@@ -92,16 +94,27 @@ export default function PlaybackControls({
             {/* Timeline */}
             <div className="timeline-row">
                 <span className="time-label">{formatTime(currentTime)}</span>
-                <input
-                    type="range"
-                    min="0"
-                    max="100"
-                    step="0.1"
-                    value={progress}
-                    onChange={handleSeek}
-                    className="timeline-slider"
-                    disabled={disabled}
-                />
+                <div className="timeline-track-wrap">
+                    <div className="timeline-marks" aria-hidden="true">
+                        {timelineMarks.map(mark => (
+                            <span
+                                key={mark}
+                                className="timeline-mark"
+                                style={{ left: `${mark}%` }}
+                            />
+                        ))}
+                    </div>
+                    <input
+                        type="range"
+                        min="0"
+                        max="100"
+                        step="0.1"
+                        value={progress}
+                        onChange={handleSeek}
+                        className="timeline-slider"
+                        disabled={disabled}
+                    />
+                </div>
                 <span className="time-label">{formatTime(totalDuration)}</span>
             </div>
         </div>
