@@ -1228,3 +1228,292 @@ body {
 .token.object {
   color: var(--syntax-object);
 }
+
+/* ─── Reverse Page ─── */
+.reverse-page {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 32px;
+}
+
+.reverse-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Full Page Drop Overlay */
+.full-page-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+  background-color: color-mix(in srgb, var(--md-sys-color-primary) 10%, rgba(0, 0, 0, 0.4));
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 4px dashed var(--md-sys-color-primary);
+  border-radius: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: pulse-overlay 1.5s infinite alternate ease-in-out;
+}
+
+@keyframes pulse-overlay {
+  0% {
+    background-color: color-mix(in srgb, var(--md-sys-color-primary) 5%, rgba(0, 0, 0, 0.4));
+    border-color: color-mix(in srgb, var(--md-sys-color-primary) 50%, transparent);
+  }
+  100% {
+    background-color: color-mix(in srgb, var(--md-sys-color-primary) 15%, rgba(0, 0, 0, 0.4));
+    border-color: var(--md-sys-color-primary);
+  }
+}
+
+.overlay-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--md-sys-color-primary);
+  pointer-events: none;
+}
+
+.overlay-icon {
+  font-size: 80px;
+  margin-bottom: 24px;
+}
+
+.overlay-content h2 {
+  font-size: 32px;
+  font-weight: 600;
+}
+
+/* Drop Zone (Empty State) */
+.drop-zone {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed color-mix(in srgb, var(--md-sys-color-outline) 40%, transparent);
+  border-radius: 24px;
+  background-color: var(--surface-container-low);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.drop-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.drop-icon {
+  font-size: 64px;
+  color: var(--md-sys-color-primary);
+  margin-bottom: 24px;
+}
+
+.drop-title {
+  font-size: 24px;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface);
+  margin-bottom: 8px;
+}
+
+.drop-subtitle {
+  font-size: 16px;
+  color: var(--text-muted);
+  margin-bottom: 24px;
+}
+
+.drop-or {
+  font-size: 14px;
+  color: var(--text-muted);
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  margin: 16px 0;
+}
+
+.drop-or::before,
+.drop-or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: color-mix(in srgb, var(--md-sys-color-outline) 30%, transparent);
+  margin: 0 16px;
+}
+
+.browse-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 24px;
+  border-radius: 12px;
+  background-color: var(--surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--md-sys-color-outline) 20%, transparent);
+  transition: all 0.2s ease;
+}
+
+.browse-btn:hover {
+  background-color: var(--surface-container-highest);
+  border-color: var(--md-sys-color-outline);
+}
+
+.browse-btn.small {
+  padding: 8px 16px;
+  font-size: 13px;
+  border-radius: 8px;
+}
+
+.drop-error {
+  margin-top: 24px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background-color: color-mix(in srgb, #ff5252 15%, transparent);
+  color: #ff8a8a;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+/* Staged Area */
+.staged-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-container-low);
+  border-radius: 20px;
+  border: 1px solid color-mix(in srgb, var(--md-sys-color-outline) 24%, transparent);
+  padding: 24px;
+}
+
+.staged-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.staged-header h2 {
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface);
+}
+
+.staged-files-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  overflow-y: auto;
+  margin-bottom: 24px;
+}
+
+.staged-file-item {
+  display: flex;
+  align-items: center;
+  background: var(--surface-container-high);
+  border: 1px solid color-mix(in srgb, var(--md-sys-color-outline) 18%, transparent);
+  border-radius: 12px;
+  padding: 12px 16px;
+  gap: 16px;
+  transition: background 0.2s ease;
+}
+
+.staged-file-item:hover {
+  background: var(--surface-container-highest);
+}
+
+.file-icon {
+  color: var(--md-sys-color-primary);
+  font-size: 24px;
+}
+
+.file-name {
+  flex: 1;
+  font-size: 15px;
+  color: var(--text-primary);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.remove-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.remove-btn:hover {
+  background: color-mix(in srgb, #ff5252 15%, transparent);
+  color: #ff8a8a;
+}
+
+.staged-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-top: 24px;
+  border-top: 1px solid color-mix(in srgb, var(--md-sys-color-outline) 18%, transparent);
+}
+
+.btn-reverse {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 28px;
+  border-radius: 14px;
+  background-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0px 6px 14px rgba(0, 0, 0, 0.2);
+}
+
+.btn-reverse:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+  box-shadow: 0px 8px 18px rgba(0, 0, 0, 0.25);
+}
+
+.btn-clear {
+  padding: 14px 24px;
+  border-radius: 14px;
+  background-color: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  border: 1px solid color-mix(in srgb, var(--md-sys-color-outline) 30%, transparent);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-clear:hover {
+  background-color: var(--surface-container-high);
+  color: var(--text-primary);
+}

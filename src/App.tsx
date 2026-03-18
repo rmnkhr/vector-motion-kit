@@ -11,11 +11,12 @@ import ColorEditor from './components/ColorEditor';
 import IconCard from './components/IconCard';
 import ThemeToggle from './components/ThemeToggle';
 import DocsPage from './components/DocsPage';
+import ReversePage from './components/ReversePage';
 
 type ExportSize = 24 | 48;
 type ExportTone = 'dark' | 'light';
 type InitialUiState = {
-    page: 'gallery' | 'docs';
+    page: 'gallery' | 'docs' | 'reverse';
     search: string;
     speed: number;
     loop: boolean;
@@ -40,7 +41,8 @@ function parseInitialUiState(): InitialUiState {
     }
 
     const p = new URLSearchParams(window.location.search);
-    const page = p.get('page') === 'docs' ? 'docs' : 'gallery';
+    const pageParam = p.get('page');
+    const page = (pageParam === 'docs' || pageParam === 'reverse') ? pageParam : 'gallery';
     const speedRaw = Number(p.get('speed'));
     const speed = [0.25, 0.5, 1].includes(speedRaw) ? speedRaw : 1;
     const loop = p.get('loop') !== '0';
@@ -78,7 +80,7 @@ export default function App() {
     const [colorOverrides, setColorOverrides] = useState<ColorOverrides>(new Map());
     const [searchQuery, setSearchQuery] = useState(initialUi.search);
     const [panelOpen, setPanelOpen] = useState(initialUi.panel);
-    const [activePage, setActivePage] = useState<'gallery' | 'docs'>(initialUi.page);
+    const [activePage, setActivePage] = useState<'gallery' | 'docs' | 'reverse'>(initialUi.page);
     const [pendingIconId, setPendingIconId] = useState(initialUi.icon);
     const [exportSize, setExportSize] = useState<ExportSize>(initialUi.exportSize);
     const [exportTone, setExportTone] = useState<ExportTone>(initialUi.exportTone);
@@ -124,6 +126,53 @@ export default function App() {
 
         loadSamples();
     }, []);
+
+    useEffect(() => {
+        if (activePage !== 'gallery') return;
+
+        const handleWindowDragOver = (e: DragEvent) => {
+            e.preventDefault();
+        };
+
+        const handleWindowDrop = async (e: DragEvent) => {
+            e.preventDefault();
+            const files = e.dataTransfer?.files;
+            if (!files || files.length === 0) return;
+
+            const file = files[0];
+            try {
+                const text = await file.text();
+                const content = text.trim();
+                const avd = content.startsWith('{') ? parseShapeShifterJson(content) : parseAvdXml(content);
+                
+                // Add to icons list and select it
+                const newIcon: IconEntry = {
+                    id: file.name + '-' + Date.now(),
+                    name: file.name.replace(/\.[^/.]+$/, ''),
+                    fileName: file.name,
+                    avd
+                };
+                
+                setIcons(prev => [newIcon, ...prev]);
+                setSelectedIcon(newIcon);
+                setCurrentTime(0);
+                setPlaying(avd.animations.length > 0);
+                setColorOverrides(new Map());
+                setPanelOpen(true);
+
+            } catch (err) {
+                console.error("Failed to parse dragged file for gallery:", err);
+            }
+        };
+
+        window.addEventListener('dragover', handleWindowDragOver);
+        window.addEventListener('drop', handleWindowDrop);
+
+        return () => {
+            window.removeEventListener('dragover', handleWindowDragOver);
+            window.removeEventListener('drop', handleWindowDrop);
+        };
+    }, [activePage]);
 
 
 
@@ -272,6 +321,13 @@ export default function App() {
                     <span className="material-symbols-rounded">code</span>
                     <span className="nav-label">Develop</span>
                 </div>
+                <div
+                    className={`nav-item ${activePage === 'reverse' ? 'active' : ''}`}
+                    onClick={() => setActivePage('reverse')}
+                >
+                    <span className="material-symbols-rounded">swap_horiz</span>
+                    <span className="nav-label">Reverse</span>
+                </div>
                 <div className="sidebar-spacer" />
                 <ThemeToggle />
             </nav>
@@ -320,9 +376,18 @@ export default function App() {
                             )}
                         </div>
                     </>
-                ) : (
+                ) : activePage === 'docs' ? (
                     <div className="docs-content">
                         <DocsPage />
+                    </div>
+                ) : (
+                    <div className="reverse-content" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+                        <header className="header" style={{ paddingLeft: '32px' }}>
+                            <div className="logo">
+                                <h2>Reverse</h2>
+                            </div>
+                        </header>
+                        <ReversePage />
                     </div>
                 )}
             </div>
