@@ -57,10 +57,14 @@ function computeAnimatedValue(
     timeMs: number,
 ): string | number | null {
     const { duration, startOffset, repeatCount, repeatMode, interpolator, valueType } = anim;
-    if (duration <= 0) return null;
 
     let t = timeMs - startOffset;
     if (t < 0) return null; // not started yet
+
+    // Zero-duration block = instant "set" once startOffset is reached
+    if (duration <= 0) {
+        return interpolateValue(anim.valueFrom, anim.valueTo, 1, valueType);
+    }
 
     // Handle repeat
     const iterationCount = repeatCount === -1 ? Infinity : repeatCount + 1;
