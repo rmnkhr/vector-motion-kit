@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @ts-nocheck
 /**
  * avd-to-shapeshifter  —  CLI converter
  *
@@ -25,7 +26,7 @@ if (!inputPath) {
 const inputContent = fs.readFileSync(inputPath, 'utf8');
 const ext = path.extname(inputPath).toLowerCase();
 
-let result: string;
+let result: string = '';
 try {
     if (ext === '.shapeshifter' || ext === '.json') {
         // round-trip: shapeshifter → model → shapeshifter

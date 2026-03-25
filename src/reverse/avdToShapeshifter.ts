@@ -2,7 +2,7 @@ import type {
     AnimatedVectorDrawable,
     VNode, VGroup, VPath, VClipPath,
     TargetAnimation, ObjectAnimatorModel,
-} from './types';
+} from '../parser/types';
 
 // ─── ID generator ───────────────────────────────────────────────────────────
 
