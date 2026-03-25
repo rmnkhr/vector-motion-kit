@@ -844,6 +844,7 @@ body {
 }
 
 @media (max-width: 980px) {
+
   html,
   body {
     overflow: auto;
@@ -1268,6 +1269,7 @@ body {
     background-color: color-mix(in srgb, var(--md-sys-color-primary) 5%, rgba(0, 0, 0, 0.4));
     border-color: color-mix(in srgb, var(--md-sys-color-primary) 50%, transparent);
   }
+
   100% {
     background-color: color-mix(in srgb, var(--md-sys-color-primary) 15%, rgba(0, 0, 0, 0.4));
     border-color: var(--md-sys-color-primary);

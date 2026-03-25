@@ -3,15 +3,21 @@ import { parseAvdXml } from '../parser/avdParser';
 import { parseShapeShifterJson } from '../parser/shapeshifterParser';
 import { exportAvdXml } from '../export/avdExporter';
 import { avdToShapeShifterJson } from '../reverse/avdToShapeshifter';
+import type { AnimatedVectorDrawable } from '../parser/types';
 
 interface ConvertedOutput {
     id: string;
     name: string;
     blob: Blob;
     sourceFiles: string[]; // name(s) of the input file(s) that produced this output
+    avd: AnimatedVectorDrawable;
 }
 
-export default function ReversePage() {
+interface ReversePageProps {
+    onPreview?: (avd: AnimatedVectorDrawable, name: string) => void;
+}
+
+export default function ReversePage({ onPreview }: ReversePageProps = {}) {
     const [isDragging, setIsDragging] = useState(false);
     const [stagedFiles, setStagedFiles] = useState<File[]>([]);
     const [results, setResults] = useState<ConvertedOutput[] | null>(null);
@@ -91,6 +97,7 @@ export default function ReversePage() {
                 let outputBlob: Blob;
                 let exportName: string;
                 let sourceFiles: string[];
+                let resultAvd: AnimatedVectorDrawable;
 
                 if (content.startsWith('{')) {
                     const avd = parseShapeShifterJson(content);
@@ -98,6 +105,7 @@ export default function ReversePage() {
                     outputBlob = new Blob([xmlStr], { type: 'text/xml' });
                     exportName = file.name.replace(/\.[^/.]+$/, '') + '_reversed.xml';
                     sourceFiles = [file.name];
+                    resultAvd = avd;
                 } else if (content.includes('<animated-vector') || content.includes('<vector')) {
                     const beforeSize = consumedFiles.size;
                     const externalFiles: Record<string, string> = { ...fileContents };
@@ -111,6 +119,7 @@ export default function ReversePage() {
                     // Track all consumed files so we can show the source list
                     const newlyConsumed = [...consumedFiles].slice(beforeSize);
                     sourceFiles = [file.name, ...newlyConsumed];
+                    resultAvd = avd;
                 } else {
                     // Animation-only <set> or interpolator file — skip
                     continue;
@@ -121,6 +130,7 @@ export default function ReversePage() {
                     name: exportName,
                     blob: outputBlob,
                     sourceFiles,
+                    avd: resultAvd,
                 });
             } catch (err: any) {
                 console.error(`Failed to convert ${file.name}:`, err);
@@ -195,6 +205,15 @@ export default function ReversePage() {
                                                 </div>
                                             )}
                                         </div>
+                                        {onPreview && (
+                                            <button
+                                                className="btn-download-single"
+                                                onClick={() => onPreview(output.avd, output.name)}
+                                                title="Play"
+                                            >
+                                                <span className="material-symbols-rounded">play_arrow</span>
+                                            </button>
+                                        )}
                                         <button
                                             className="btn-download-single"
                                             onClick={() => downloadOutput(output)}

@@ -190,6 +190,20 @@ export default function App() {
         setPanelOpen(true);
     }, [selectedIcon]);
 
+    const handleReversePreview = useCallback((avd: AnimatedVectorDrawable, name: string) => {
+        const icon: IconEntry = {
+            id: 'reverse-preview-' + Date.now(),
+            name: name.replace(/\.[^/.]+$/, ''),
+            fileName: name,
+            avd
+        };
+        setSelectedIcon(icon);
+        setCurrentTime(0);
+        setPlaying(avd.animations.length > 0);
+        setColorOverrides(new Map());
+        setPanelOpen(true);
+    }, []);
+
     const closePanel = useCallback(() => {
         setPanelOpen(false);
         setSelectedIcon(null);
@@ -387,7 +401,7 @@ export default function App() {
                                 <h2>Reverse</h2>
                             </div>
                         </header>
-                        <ReversePage />
+                        <ReversePage onPreview={handleReversePreview} />
                     </div>
                 )}
             </div>
