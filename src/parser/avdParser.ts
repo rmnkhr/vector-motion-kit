@@ -5,13 +5,17 @@ import type {
 
 // ─── Main entry ───
 
-export function parseAvdXml(xmlString: string): AnimatedVectorDrawable {
+export function parseAvdXml(
+    xmlString: string,
+    externalFiles?: Record<string, string>,
+    consumedFiles?: Set<string>,
+): AnimatedVectorDrawable {
     const parser = new DOMParser();
     const doc = parser.parseFromString(xmlString, 'text/xml');
     const root = doc.documentElement;
 
     if (root.tagName === 'animated-vector') {
-        return parseAnimatedVector(root);
+        return parseAnimatedVector(root, externalFiles, consumedFiles);
     }
     if (root.tagName === 'vector') {
         const drawable = parseVector(root);
@@ -20,13 +24,53 @@ export function parseAvdXml(xmlString: string): AnimatedVectorDrawable {
     throw new Error(`Unknown root element: ${root.tagName}`);
 }
 
+// ─── Resolve external @drawable reference ───
+
+function resolveExternalRef(
+    ref: string,
+    externalFiles?: Record<string, string>,
+    consumedFiles?: Set<string>,
+): string | null {
+    if (!externalFiles || !ref) return null;
+    // Strip @drawable/ or @drawable/$ prefix
+    const name = ref.replace(/^@drawable\/\$*/, '');
+    // Try exact name, then name + .xml
+    const key = Object.keys(externalFiles).find(
+        k => k === name || k === `${name}.xml` ||
+             k.replace('.xml', '') === name ||
+             k.replace('.xml', '').replace(/\$+/g, '') === name.replace(/\$+/g, '')
+    );
+    if (key) {
+        consumedFiles?.add(key);
+        return externalFiles[key];
+    }
+    return null;
+}
+
 // ─── <animated-vector> ───
 
-function parseAnimatedVector(el: Element): AnimatedVectorDrawable {
+function parseAnimatedVector(
+    el: Element,
+    externalFiles?: Record<string, string>,
+    consumedFiles?: Set<string>,
+): AnimatedVectorDrawable {
     let drawable: VectorDrawable | null = null;
     const animations: TargetAnimation[] = [];
+    const domParser = new DOMParser();
 
-    // Check for inline <aapt:attr name="android:drawable">
+    // Check for @drawable attribute on the root animated-vector element
+    const drawableRef = el.getAttribute('android:drawable') ||
+        el.getAttributeNS('http://schemas.android.com/apk/res/android', 'drawable');
+    if (drawableRef && drawableRef.startsWith('@drawable/')) {
+        const extContent = resolveExternalRef(drawableRef, externalFiles, consumedFiles);
+        if (extContent) {
+            const extDoc = domParser.parseFromString(extContent, 'text/xml');
+            const vectorEl = extDoc.querySelector('vector');
+            if (vectorEl) drawable = parseVector(vectorEl);
+        }
+    }
+
+    // Check for inline <aapt:attr name="android:drawable"> and <target> children
     for (const child of Array.from(el.children)) {
         if (child.tagName === 'aapt:attr' && attr(child, 'name') === 'android:drawable') {
             const vectorEl = child.querySelector('vector');
@@ -34,7 +78,28 @@ function parseAnimatedVector(el: Element): AnimatedVectorDrawable {
         }
         if (child.tagName === 'target') {
             const targetName = attr(child, 'android:name') || '';
-            const animators = parseTargetAnimators(child);
+            let animators: ObjectAnimatorModel[] = [];
+
+            // Check for inline aapt:attr animation
+            const hasInline = Array.from(child.children).some(
+                c => c.tagName === 'aapt:attr' && attr(c, 'name') === 'android:animation'
+            );
+
+            if (hasInline) {
+                animators = parseTargetAnimators(child);
+            } else {
+                // Try resolving external animation reference
+                const animRef = attr(child, 'android:animation') || '';
+                if (animRef.startsWith('@drawable/')) {
+                    const extContent = resolveExternalRef(animRef, externalFiles, consumedFiles);
+                    if (extContent) {
+                        const extDoc = domParser.parseFromString(extContent, 'text/xml');
+                        const animRoot = extDoc.documentElement;
+                        animators.push(...parseAnimatorElement(animRoot));
+                    }
+                }
+            }
+
             if (animators.length > 0) {
                 animations.push({ targetName, animators });
             }
@@ -42,7 +107,6 @@ function parseAnimatedVector(el: Element): AnimatedVectorDrawable {
     }
 
     if (!drawable) {
-        // If no inline drawable, create a minimal one
         drawable = { width: 24, height: 24, viewportWidth: 24, viewportHeight: 24, children: [] };
     }
 
