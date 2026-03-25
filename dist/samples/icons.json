@@ -18,5 +18,9 @@
   {
     "file": "/samples/morphinganimals.shapeshifter",
     "name": "Morphing Animals"
+  },
+  {
+    "file": "/samples/avd_tab_world_clock_transition.shapeshifter",
+    "name": "World Clock"
   }
 ]
