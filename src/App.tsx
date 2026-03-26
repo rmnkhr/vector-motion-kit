@@ -145,7 +145,7 @@ export default function App() {
                 const text = await file.text();
                 const content = text.trim();
                 const avd = content.startsWith('{') ? parseShapeShifterJson(content) : parseAvdXml(content);
-                
+
                 // Add to icons list and select it
                 const newIcon: IconEntry = {
                     id: file.name + '-' + Date.now(),
@@ -153,7 +153,7 @@ export default function App() {
                     fileName: file.name,
                     avd
                 };
-                
+
                 setIcons(prev => [newIcon, ...prev]);
                 setSelectedIcon(newIcon);
                 setCurrentTime(0);
