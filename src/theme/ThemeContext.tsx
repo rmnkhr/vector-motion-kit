@@ -283,6 +283,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     root.style.setProperty('--bg-color', c.background);
     root.style.setProperty('--surface-color', c.surface);
     root.style.setProperty('--surface-variant', c.surfaceVariant);
+    root.style.setProperty('--surface-container-lowest', c.surfaceContainerLowest);
     root.style.setProperty('--surface-container-low', c.surfaceContainerLow);
     root.style.setProperty('--surface-container-high', c.surfaceContainerHigh);
     root.style.setProperty('--surface-container-highest', c.surfaceContainerHighest);

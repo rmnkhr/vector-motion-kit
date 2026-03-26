@@ -7,7 +7,7 @@
   --bg-color: #121212;
   --surface-color: #121212;
   --surface-variant: #2A2A2A;
-  --surface-container-lowest: #000000;
+  --surface-container-lowest: #141414;
   --surface-container-low: #1A1C1E;
   --surface-container: #1E1F20;
   --surface-container-high: #2A2B2D;
@@ -1141,10 +1141,11 @@ h1, h2, h3, h4, h5, h6 {
    ═══════════════════════════════════════ */
 
 .code-block {
-  background-color: var(--surface-container-low);
+  background-color: var(--surface-container-lowest);
   border-radius: 12px;
   overflow: hidden;
   margin-top: 8px;
+  border: 1px solid var(--border);
 }
 
 .code-block-header {
@@ -1192,7 +1193,7 @@ h1, h2, h3, h4, h5, h6 {
   font-size: var(--font-size-base);
   line-height: var(--line-height-relaxed);
   color: var(--text-primary);
-  background-color: var(--surface-container-low);
+  background-color: var(--surface-container-lowest);
 }
 
 .code-pre code {
@@ -1205,28 +1206,28 @@ h1, h2, h3, h4, h5, h6 {
    Syntax Highlighting Tokens
    ═══════════════════════════════════════ */
 
-:root {
-  /* Dark theme (default) syntax colors */
-  --syntax-keyword: #CF8E6D;
-  --syntax-string: #6A8759;
-  --syntax-number: #6897BB;
-  --syntax-comment: #808080;
-  --syntax-type: #BBB529;
-  --syntax-function: #FFC66D;
-  --syntax-annotation: #BBB529;
-  --syntax-object: #9876AA;
+.theme-dark {
+  /* High-contrast Pro Dark syntax colors (GitHub/VS Code inspired) */
+  --syntax-keyword: #FF7B72;    /* Vibrant Red/Pink */
+  --syntax-string: #A5D6FF;     /* Bright Blue-Green */
+  --syntax-number: #79C0FF;     /* Bright Blue */
+  --syntax-comment: #8B949E;    /* Neutral Grey-Blue */
+  --syntax-type: #FFA657;       /* Orange */
+  --syntax-function: #D2A8FF;   /* Light Purple */
+  --syntax-annotation: #D2A8FF; /* Light Purple */
+  --syntax-object: #D2A8FF;     /* Light Purple */
 }
 
-[data-theme="light"] {
-  /* Light theme syntax colors */
-  --syntax-keyword: #0033B3;
-  --syntax-string: #067D17;
-  --syntax-number: #1750EB;
-  --syntax-comment: #8C8C8C;
-  --syntax-type: #00627A;
-  --syntax-function: #7A7A43;
-  --syntax-annotation: #9E880D;
-  --syntax-object: #660E7A;
+.theme-light {
+  /* High-contrast Light syntax colors (GitHub inspired) */
+  --syntax-keyword: #D73A49;    /* Deep Red */
+  --syntax-string: #22863A;     /* Deep Green */
+  --syntax-number: #005CC5;     /* Deep Blue */
+  --syntax-comment: #6A737D;    /* Dark Grey */
+  --syntax-type: #6F42C1;       /* Deep Purple */
+  --syntax-function: #005CC5;   /* Deep Blue */
+  --syntax-annotation: #6F42C1; /* Deep Purple */
+  --syntax-object: #E36209;     /* Deep Orange */
 }
 
 .token.keyword {
