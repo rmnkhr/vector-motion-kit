@@ -12,11 +12,12 @@ import IconCard from './components/IconCard';
 import ThemeToggle from './components/ThemeToggle';
 import DocsPage from './components/DocsPage';
 import ReversePage from './components/ReversePage';
+import InfoPage from './components/InfoPage';
 
 type ExportSize = 24 | 48;
 type ExportTone = 'dark' | 'light';
 type InitialUiState = {
-    page: 'gallery' | 'docs' | 'reverse';
+    page: 'gallery' | 'docs' | 'reverse' | 'info';
     search: string;
     speed: number;
     loop: boolean;
@@ -42,7 +43,7 @@ function parseInitialUiState(): InitialUiState {
 
     const p = new URLSearchParams(window.location.search);
     const pageParam = p.get('page');
-    const page = (pageParam === 'docs' || pageParam === 'reverse') ? pageParam : 'gallery';
+    const page = (pageParam === 'docs' || pageParam === 'reverse' || pageParam === 'info') ? pageParam : 'gallery';
     const speedRaw = Number(p.get('speed'));
     const speed = [0.25, 0.5, 1].includes(speedRaw) ? speedRaw : 1;
     const loop = p.get('loop') !== '0';
@@ -80,7 +81,7 @@ export default function App() {
     const [colorOverrides, setColorOverrides] = useState<ColorOverrides>(new Map());
     const [searchQuery, setSearchQuery] = useState(initialUi.search);
     const [panelOpen, setPanelOpen] = useState(initialUi.panel);
-    const [activePage, setActivePage] = useState<'gallery' | 'docs' | 'reverse'>(initialUi.page);
+    const [activePage, setActivePage] = useState<'gallery' | 'docs' | 'reverse' | 'info'>(initialUi.page);
     const [pendingIconId, setPendingIconId] = useState(initialUi.icon);
     const [exportSize, setExportSize] = useState<ExportSize>(initialUi.exportSize);
     const [exportTone, setExportTone] = useState<ExportTone>(initialUi.exportTone);
@@ -342,6 +343,13 @@ export default function App() {
                     <span className="material-symbols-rounded">swap_horiz</span>
                     <span className="nav-label">Reverse</span>
                 </div>
+                <div
+                    className={`nav-item ${activePage === 'info' ? 'active' : ''}`}
+                    onClick={() => setActivePage('info')}
+                >
+                    <span className="material-symbols-rounded">info</span>
+                    <span className="nav-label">Info</span>
+                </div>
                 <div className="sidebar-spacer" />
                 <ThemeToggle />
             </nav>
@@ -390,6 +398,8 @@ export default function App() {
                             )}
                         </div>
                     </>
+                ) : activePage === 'info' ? (
+                    <InfoPage />
                 ) : activePage === 'docs' ? (
                     <div className="docs-content">
                         <DocsPage />
