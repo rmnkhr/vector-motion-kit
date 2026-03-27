@@ -799,7 +799,14 @@ h1, h2, h3, h4, h5, h6 {
 
 /* ─── Export Button ─── */
 
+.export-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: auto;
+}
+
 .btn-export {
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -813,10 +820,31 @@ h1, h2, h3, h4, h5, h6 {
   font-size: var(--font-size-base);
   font-weight: var(--font-weight-medium);
   cursor: pointer;
-  margin-top: auto;
   transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
   background-image: linear-gradient(var(--md-sys-elevation-1), var(--md-sys-elevation-1));
   box-shadow: 0px 6px 14px rgba(0, 0, 0, 0.22);
+}
+
+.btn-export-icon {
+  width: 50px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 14px;
+  background-color: var(--surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+  background-image: linear-gradient(var(--md-sys-elevation-1), var(--md-sys-elevation-1));
+  box-shadow: 0px 6px 14px rgba(0, 0, 0, 0.15);
+}
+
+.btn-export-icon:hover {
+  transform: translateY(-2px);
+  background-color: var(--surface-container-highest);
+  color: var(--md-sys-color-primary);
 }
 
 .btn-export:hover {

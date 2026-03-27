@@ -4,6 +4,7 @@ import type { AnimatedVectorDrawable, ColorOverrides } from './parser/types';
 import { parseAvdXml } from './parser/avdParser';
 import { parseShapeShifterJson } from './parser/shapeshifterParser';
 import { exportAvdXml } from './export/avdExporter';
+import { avdToShapeShifterJson } from './reverse/avdToShapeshifter';
 import CanvasPlayer from './components/CanvasPlayer';
 
 import PlaybackControls from './components/PlaybackControls';
@@ -274,6 +275,24 @@ export default function App() {
         URL.revokeObjectURL(url);
     }, [selectedIcon, colorOverrides, exportSize, exportTone]);
 
+    const handleDownloadShapeshifter = useCallback(() => {
+        if (!selectedIcon) return;
+        const json = avdToShapeShifterJson(selectedIcon.avd);
+        const blob = new Blob([json], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        const animName = (selectedIcon.avd.drawable.name || selectedIcon.name)
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '_')
+            .replace(/^_|_$/g, '');
+        a.download = `${animName}.shapeshifter`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }, [selectedIcon]);
+
     useEffect(() => {
         if (!pendingIconId || icons.length === 0) return;
 
@@ -519,10 +538,19 @@ export default function App() {
                             </div>
                         </div>
 
-                        <button className="btn-export" onClick={() => handleExport()}>
-                            <span className="material-symbols-rounded" style={{ fontSize: 18 }}>download</span>
-                            Export {exportSize}dp {exportTone}
-                        </button>
+                        <div className="export-actions">
+                            <button className="btn-export" onClick={() => handleExport()}>
+                                <span className="material-symbols-rounded" style={{ fontSize: 18 }}>download</span>
+                                Export {exportSize}dp {exportTone}
+                            </button>
+                            <button
+                                className="btn-export-icon"
+                                onClick={handleDownloadShapeshifter}
+                                title="Download .shapeshifter"
+                            >
+                                <span className="material-symbols-rounded">auto_transmission</span>
+                            </button>
+                        </div>
                     </>
                 )}
             </div>
