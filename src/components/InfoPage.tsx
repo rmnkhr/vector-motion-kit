@@ -1,91 +1,124 @@
-import avatar from '../assets/images/roman_avatar.png';
+import React from 'react';
+import romanAvatar from '../assets/images/roman_avatar.png';
+import danyilAvatar from '../assets/images/danyil_avatar.jpg';
+import appLogo from '../assets/images/app_logo.svg';
+
+const GitHubIcon = ({ className }: { className?: string }) => (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} width="16" height="16">
+        <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
+    </svg>
+);
+
+const LinkedInIcon = ({ className }: { className?: string }) => (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} width="16" height="16">
+        <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
+    </svg>
+);
+
+const XIcon = ({ className }: { className?: string }) => (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} width="16" height="16">
+        <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932 6.064-6.932zm-1.292 19.494h2.039L6.486 3.24H4.298l13.311 17.407z" />
+    </svg>
+);
 
 const InfoPage: React.FC = () => {
     return (
         <div className="info-page">
-            <header className="info-header">
-                <h1>Info</h1>
-            </header>
-
             <div className="info-scroll-area">
-                <main className="info-main">
-                    <section className="info-section">
-                        <h2>About Vector Motion Kit</h2>
-                        <p>
-                            Vector Motion Kit is a dedicated tool for working with vector motion and animated vector assets.
-                            Built with both developers and designers in mind, it provides a streamlined environment to create,
-                            preview, edit, and export vector animations. Whether you are implementing subtle micro-interactions,
-                            building dynamic UI animations, or crafting rich motion graphics, Vector Motion Kit gives you
-                            the necessary control to bring your vector assets to life seamlessly.
+                {/* Brand Hero */}
+                <section className="info-hero tool-hero">
+                    <div className="hero-logo-wrap">
+                        <img src={appLogo} alt="Vector Motion Kit Logo" className="hero-app-logo" />
+                        <div className="hero-logo-glow" />
+                    </div>
+                    <div className="hero-content">
+                        <div className="hero-badge">Alpha Access</div>
+                        <h1>Vector Motion Kit</h1>
+                        <p className="hero-bio">
+                            The ultimate vector animation engine for modern developers.
+                            Build, preview, and export animated vector assets with professional-grade control.
                         </p>
-                    </section>
+                    </div>
+                </section>
 
-                    <section className="info-section beta-banner">
-                        <div className="beta-badge">Beta Version</div>
-                        <p>
-                            <strong>Vector Motion Kit is currently in Beta.</strong>
-                        </p>
-                        <p>
-                            We are excited to share this early access version with you! Please keep in mind that the tool
-                            is still actively evolving, so features may change and you might occasionally encounter bugs.
-                            Your feedback is incredibly valuable and always welcome to help shape the future of the project.
-                        </p>
-                    </section>
-
-                    <section className="info-section">
-                        <h2>About the Developer</h2>
-                        <div className="developer-profile">
-                            <div className="avatar-container">
-                                <img src={avatar} alt="Roman Khrupa" className="developer-avatar" />
+                <main className="info-main-grid">
+                    {/* Team Card */}
+                    <div className="info-card team-card">
+                        <div className="card-header">
+                            <span className="material-symbols-rounded card-icon">groups</span>
+                            <h2>Development Team</h2>
+                        </div>
+                        <div className="team-list">
+                            <div className="member-profile">
+                                <img src={romanAvatar} alt="Roman" className="member-avatar" />
+                                <div className="member-info">
+                                    <span className="member-name">Roman Khrupa</span>
+                                    <span className="member-role">Creator & Dev</span>
+                                    <div className="member-links">
+                                        <a href="https://github.com/rmnkhr" target="_blank" rel="noreferrer"><GitHubIcon /></a>
+                                        <a href="https://linkedin.com/in/romankhrupa" target="_blank" rel="noreferrer"><LinkedInIcon /></a>
+                                        <a href="https://x.com/romankhrupa" target="_blank" rel="noreferrer"><XIcon /></a>
+                                    </div>
+                                </div>
                             </div>
-                            <div className="developer-details">
-                                <p>
-                                    Hi! I’m Roman Khrupa. Vector Motion Kit is an indie project I started with a simple motivation:
-                                    making vector animation workflows easier and more intuitive. The goal is to bridge the gap
-                                    between design and development, saving time and reducing the friction typically involved in
-                                    animating vector assets.
-                                </p>
-                                <ul className="social-links">
-                                    <li><strong>GitHub:</strong> <a href="https://github.com/rmnkhr" target="_blank" rel="https://github.com/rmnkhr">/rmnkhr</a></li>
-                                    <li><strong>LinkedIn:</strong> <a href="https://www.linkedin.com/in/roman-khrupa/" target="_blank" rel="https://www.linkedin.com/in/roman-khrupa/">/roman-khrupa</a></li>
-                                    <li><strong>Twitter/X:</strong> <a href="https://x.com/romankhrupa" target="_blank" rel="https://x.com/romankhrupa">/romankhrupa</a></li>
-                                    <li><strong>Portfolio:</strong> <a href="https://rmnkhrdev.web.app/" target="_blank" rel="https://rmnkhrdev.web.app/">rmnkhrdev.web.app</a></li>
-                                </ul>
+                            <div className="member-profile">
+                                <img src={danyilAvatar} alt="Danyil" className="member-avatar" />
+                                <div className="member-info">
+                                    <span className="member-name">Danyil Kobzar</span>
+                                    <span className="member-role">Software Engineer</span>
+                                    <div className="member-links">
+                                        <a href="https://github.com/polodarb" target="_blank" rel="noreferrer"><GitHubIcon /></a>
+                                        <a href="https://www.linkedin.com/in/polodarb/" target="_blank" rel="noreferrer"><LinkedInIcon /></a>
+                                        <a href="https://x.com/polodarb" target="_blank" rel="noreferrer"><XIcon /></a>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                    </section>
+                    </div>
 
-                    <section className="info-section">
-                        <h2>ShapeShifter Format</h2>
+                    {/* ShapeShifter Card */}
+                    <div className="info-card">
+                        <div className="card-header">
+                            <span className="material-symbols-rounded card-icon">shape_line</span>
+                            <h2>ShapeShifter Format</h2>
+                        </div>
                         <p>
-                            Vector Motion Kit is designed to fully support ShapeShifter-based assets and workflows.
+                            Designed to fully support ShapeShifter-based assets and workflows.
+                            The powerful open-source project by Alex Lockwood for creating animated vector icons.
                         </p>
-                        <p>
-                            <a href="https://github.com/alexjlockwood/ShapeShifter" target="_blank" rel="noopener noreferrer">ShapeShifter</a> is
-                            a powerful open-source project created by Alex Lockwood, built specifically for creating animated vector icons.
-                            It is widely used for its robust support of complex path-to-path morph animations and its reliable export
-                            to AnimatedVectorDrawable for Android. By integrating with ShapeShifter workflows, Vector Motion Kit
-                            ensures compatibility with the standards and techniques you already rely on.
-                        </p>
-                    </section>
+                        <a href="https://github.com/alexjlockwood/ShapeShifter" target="_blank" rel="noopener noreferrer" className="card-link">
+                            Visit Repository
+                            <span className="material-symbols-rounded">arrow_outward</span>
+                        </a>
+                    </div>
 
-                    <section className="info-section">
-                        <h2>Useful Links</h2>
-                        <ul className="useful-links">
+                    {/* Quick Support Card */}
+                    <div className="info-card">
+                        <div className="card-header">
+                            <span className="material-symbols-rounded card-icon">help_center</span>
+                            <h2>Support & Feedback</h2>
+                        </div>
+                        <ul className="card-link-list">
                             <li>
-                                <span className="material-symbols-rounded">menu_book</span>
-                                <a href="#" target="_blank" rel="noopener noreferrer">Documentation</a>
+                                <a href="#">
+                                    <span className="material-symbols-rounded">menu_book</span>
+                                    Documentation
+                                </a>
                             </li>
                             <li>
-                                <span className="material-symbols-rounded">bug_report</span>
-                                <a href="#" target="_blank" rel="noopener noreferrer">Report a bug / Request a feature</a>
+                                <a href="#">
+                                    <span className="material-symbols-rounded">bug_report</span>
+                                    Report a Bug
+                                </a>
                             </li>
                             <li>
-                                <span className="material-symbols-rounded">map</span>
-                                <a href="#" target="_blank" rel="noopener noreferrer">Roadmap</a>
+                                <a href="#">
+                                    <span className="material-symbols-rounded">map</span>
+                                    Roadmap
+                                </a>
                             </li>
                         </ul>
-                    </section>
+                    </div>
                 </main>
             </div>
         </div>
