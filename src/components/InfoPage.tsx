@@ -1,4 +1,4 @@
-import React from 'react';
+import avatar from '../assets/images/roman_avatar.png';
 
 const InfoPage: React.FC = () => {
     return (
@@ -34,18 +34,25 @@ const InfoPage: React.FC = () => {
 
                     <section className="info-section">
                         <h2>About the Developer</h2>
-                        <p>
-                            Hi! I’m Roman Khrupa. Vector Motion Kit is an indie project I started with a simple motivation:
-                            making vector animation workflows easier and more intuitive. The goal is to bridge the gap
-                            between design and development, saving time and reducing the friction typically involved in
-                            animating vector assets.
-                        </p>
-                        <ul className="social-links">
-                            <li><strong>GitHub:</strong> <a href="https://github.com/rmnkhr" target="_blank" rel="https://github.com/rmnkhr">/rmnkhr</a></li>
-                            <li><strong>LinkedIn:</strong> <a href="https://www.linkedin.com/in/roman-khrupa/" target="_blank" rel="https://www.linkedin.com/in/roman-khrupa/">/roman-khrupa</a></li>
-                            <li><strong>Twitter/X:</strong> <a href="https://x.com/romankhrupa" target="_blank" rel="https://x.com/romankhrupa">/romankhrupa</a></li>
-                            <li><strong>Portfolio:</strong> <a href="https://rmnkhrdev.web.app/" target="_blank" rel="https://rmnkhrdev.web.app/">rmnkhrdev.web.app</a></li>
-                        </ul>
+                        <div className="developer-profile">
+                            <div className="avatar-container">
+                                <img src={avatar} alt="Roman Khrupa" className="developer-avatar" />
+                            </div>
+                            <div className="developer-details">
+                                <p>
+                                    Hi! I’m Roman Khrupa. Vector Motion Kit is an indie project I started with a simple motivation:
+                                    making vector animation workflows easier and more intuitive. The goal is to bridge the gap
+                                    between design and development, saving time and reducing the friction typically involved in
+                                    animating vector assets.
+                                </p>
+                                <ul className="social-links">
+                                    <li><strong>GitHub:</strong> <a href="https://github.com/rmnkhr" target="_blank" rel="https://github.com/rmnkhr">/rmnkhr</a></li>
+                                    <li><strong>LinkedIn:</strong> <a href="https://www.linkedin.com/in/roman-khrupa/" target="_blank" rel="https://www.linkedin.com/in/roman-khrupa/">/roman-khrupa</a></li>
+                                    <li><strong>Twitter/X:</strong> <a href="https://x.com/romankhrupa" target="_blank" rel="https://x.com/romankhrupa">/romankhrupa</a></li>
+                                    <li><strong>Portfolio:</strong> <a href="https://rmnkhrdev.web.app/" target="_blank" rel="https://rmnkhrdev.web.app/">rmnkhrdev.web.app</a></li>
+                                </ul>
+                            </div>
+                        </div>
                     </section>
 
                     <section className="info-section">

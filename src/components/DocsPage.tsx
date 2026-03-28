@@ -7,13 +7,13 @@ fun PlayAvdOnClickOnce() {
     )
     var atEnd by remember { mutableStateOf(false) }
 
-    Image(
+    Icon(
         painter = rememberAnimatedVectorPainter(image, atEnd),
         contentDescription = "Success animation",
         modifier = Modifier.clickable {
             atEnd = true
         },
-        contentScale = ContentScale.Fit
+        tint = yourColor
     )
 }`;
 
@@ -26,10 +26,10 @@ fun AvdWithSwitch() {
 
     Row(verticalAlignment = Alignment.CenterVertically) {
 
-        Image(
+        Icon(
             painter = rememberAnimatedVectorPainter(image, isOn),
             contentDescription = "Toggle animation",
-            contentScale = ContentScale.Fit
+            tint = yourColor
         )
 
         Switch(

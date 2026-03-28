@@ -83,7 +83,12 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-tight);
 }
@@ -1236,26 +1241,42 @@ h1, h2, h3, h4, h5, h6 {
 
 .theme-dark {
   /* High-contrast Pro Dark syntax colors (GitHub/VS Code inspired) */
-  --syntax-keyword: #FF7B72;    /* Vibrant Red/Pink */
-  --syntax-string: #A5D6FF;     /* Bright Blue-Green */
-  --syntax-number: #79C0FF;     /* Bright Blue */
-  --syntax-comment: #8B949E;    /* Neutral Grey-Blue */
-  --syntax-type: #FFA657;       /* Orange */
-  --syntax-function: #D2A8FF;   /* Light Purple */
-  --syntax-annotation: #D2A8FF; /* Light Purple */
-  --syntax-object: #D2A8FF;     /* Light Purple */
+  --syntax-keyword: #FF7B72;
+  /* Vibrant Red/Pink */
+  --syntax-string: #A5D6FF;
+  /* Bright Blue-Green */
+  --syntax-number: #79C0FF;
+  /* Bright Blue */
+  --syntax-comment: #8B949E;
+  /* Neutral Grey-Blue */
+  --syntax-type: #FFA657;
+  /* Orange */
+  --syntax-function: #D2A8FF;
+  /* Light Purple */
+  --syntax-annotation: #D2A8FF;
+  /* Light Purple */
+  --syntax-object: #D2A8FF;
+  /* Light Purple */
 }
 
 .theme-light {
   /* High-contrast Light syntax colors (GitHub inspired) */
-  --syntax-keyword: #D73A49;    /* Deep Red */
-  --syntax-string: #22863A;     /* Deep Green */
-  --syntax-number: #005CC5;     /* Deep Blue */
-  --syntax-comment: #6A737D;    /* Dark Grey */
-  --syntax-type: #6F42C1;       /* Deep Purple */
-  --syntax-function: #005CC5;   /* Deep Blue */
-  --syntax-annotation: #6F42C1; /* Deep Purple */
-  --syntax-object: #E36209;     /* Deep Orange */
+  --syntax-keyword: #D73A49;
+  /* Deep Red */
+  --syntax-string: #22863A;
+  /* Deep Green */
+  --syntax-number: #005CC5;
+  /* Deep Blue */
+  --syntax-comment: #6A737D;
+  /* Dark Grey */
+  --syntax-type: #6F42C1;
+  /* Deep Purple */
+  --syntax-function: #005CC5;
+  /* Deep Blue */
+  --syntax-annotation: #6F42C1;
+  /* Deep Purple */
+  --syntax-object: #E36209;
+  /* Deep Orange */
 }
 
 .token.keyword {
@@ -1800,6 +1821,42 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: var(--font-weight-semibold);
   width: fit-content;
   margin-bottom: 4px;
+}
+
+.developer-profile {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  margin-top: 8px;
+}
+
+.avatar-container {
+  flex-shrink: 0;
+  width: 120px;
+  height: 120px;
+  border-radius: 32px;
+  overflow: hidden;
+  background-color: var(--md-sys-color-surface-variant);
+  border: 4px solid color-mix(in srgb, var(--md-sys-color-primary) 15%, transparent);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.avatar-container:hover {
+  transform: scale(1.05) rotate(2deg);
+}
+
+.developer-avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.developer-details {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .social-links,
