@@ -87,10 +87,14 @@ const InfoPage: React.FC = () => {
                             Designed to fully support ShapeShifter-based assets and workflows.
                             The powerful open-source project by Alex Lockwood for creating animated vector icons.
                         </p>
-                        <a href="https://github.com/alexjlockwood/ShapeShifter" target="_blank" rel="noopener noreferrer" className="card-link">
-                            Visit Repository
-                            <span className="material-symbols-rounded">arrow_outward</span>
-                        </a>
+                        <ul className="card-link-list">
+                            <li>
+                                <a href="https://github.com/alexjlockwood/ShapeShifter" target="_blank" rel="noopener noreferrer">
+                                    <span className="material-symbols-rounded">arrow_outward</span>
+                                    Visit Repository
+                                </a>
+                            </li>
+                        </ul>
                     </div>
 
                     {/* Quick Support Card */}
