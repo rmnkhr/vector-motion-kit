@@ -35,8 +35,9 @@ const InfoPage: React.FC = () => {
                         <div className="hero-badge">Alpha Access</div>
                         <h1>Vector Motion Kit</h1>
                         <p className="hero-bio">
-                            The ultimate vector animation engine for modern developers.
-                            Build, preview, and export animated vector assets with professional-grade control.
+                            A developer-friendly toolkit for animated vector assets - browse a growing icon library, 
+                            preview animations, export ready-to-use files, and convert AVD icons into an editable 
+                            format for customization
                         </p>
                     </div>
                 </section>
