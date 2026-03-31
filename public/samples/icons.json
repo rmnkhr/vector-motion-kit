@@ -22,5 +22,9 @@
   {
     "file": "/samples/avd_tab_world_clock_transition.shapeshifter",
     "name": "World Clock"
+  },
+  {
+    "file": "/samples/timer_transition.xml",
+    "name": "Timer Transition"
   }
 ]
