@@ -1,0 +1,229 @@
+{
+  "version": 1,
+  "layers": {
+    "vectorLayer": {
+      "id": "8966",
+      "name": "vector",
+      "type": "vector",
+      "canvasColor": "#000000",
+      "width": 24,
+      "height": 24,
+      "children": [
+        {
+          "id": "8967",
+          "name": "main",
+          "type": "group",
+          "children": [
+            {
+              "id": "8968",
+              "name": "glob",
+              "type": "group",
+              "translateX": 12,
+              "translateY": 12,
+              "children": [
+                {
+                  "id": "8969",
+                  "name": "glob_p",
+                  "type": "path",
+                  "pathData": "M -8.62 3.02 C -8.62 3.02 8.47 3.02 8.47 3.02 M -8.62 -3.03 C -8.62 -3.03 8.47 -3.03 8.47 -3.03 M 0 -9 C 4.97 -9 9 -4.97 9 0 C 9 4.97 4.97 9 0 9 C -4.97 9 -9 4.97 -9 0 C -9 -4.97 -4.97 -9 0 -9",
+                  "strokeColor": "#ffffff",
+                  "strokeWidth": 2
+                }
+              ]
+            },
+            {
+              "id": "8970",
+              "name": "mer_1",
+              "type": "group",
+              "translateX": 10.137,
+              "translateY": 12,
+              "children": [
+                {
+                  "id": "8971",
+                  "name": "mer_2_path",
+                  "type": "path",
+                  "pathData": "M 1.39 9 C 0.63 8.08 -1.63 4.94 -1.63 0.03 C -1.63 -4.87 0.61 -8.04 1.38 -8.98",
+                  "strokeColor": "#ffffff",
+                  "strokeWidth": 2
+                }
+              ]
+            },
+            {
+              "id": "8972",
+              "name": "mer_2",
+              "type": "group",
+              "translateX": 13.84,
+              "translateY": 12,
+              "children": [
+                {
+                  "id": "8973",
+                  "name": "mer_3_path",
+                  "type": "path",
+                  "pathData": "M -1.39 -9 C -0.63 -8.09 1.63 -4.95 1.63 -0.03 C 1.63 4.9 -0.64 8.08 -1.39 9",
+                  "strokeColor": "#ffffff",
+                  "strokeWidth": 2
+                }
+              ]
+            },
+            {
+              "id": "8974",
+              "name": "mer_3",
+              "type": "group",
+              "scaleY": 0,
+              "translateX": 13.84,
+              "translateY": 12,
+              "children": [
+                {
+                  "id": "8975",
+                  "name": "mer_3_path_1",
+                  "type": "path",
+                  "pathData": "M -1.29 8.99 C 3.42 8.7 7.16 4.79 7.16 0 C 7.16 -4.79 3.41 -8.71 -1.32 -8.98",
+                  "strokeColor": "#ffffff",
+                  "strokeWidth": 2
+                }
+              ]
+            },
+            {
+              "id": "8976",
+              "name": "mer_4",
+              "type": "group",
+              "scaleY": 0,
+              "translateX": 13.84,
+              "translateY": 12,
+              "children": [
+                {
+                  "id": "8977",
+                  "name": "mer_4_path",
+                  "type": "path",
+                  "pathData": "M -1.29 -8.98 C 3.42 -8.7 7.16 -4.78 7.16 0 C 7.16 4.8 3.41 8.72 -1.32 8.99",
+                  "strokeColor": "#ffffff",
+                  "strokeWidth": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "hiddenLayerIds": []
+  },
+  "timeline": {
+    "animation": {
+      "id": "8978",
+      "name": "anim",
+      "duration": 500,
+      "blocks": [
+        {
+          "id": "8979",
+          "layerId": "8971",
+          "propertyName": "pathData",
+          "startTime": 0,
+          "endTime": 160,
+          "interpolator": "LINEAR",
+          "type": "path",
+          "fromValue": "M 1.39 9 C 0.63 8.08 -1.63 4.94 -1.63 0.03 C -1.63 -4.87 0.61 -8.04 1.38 -8.98",
+          "toValue": "M 1.33 8.98 C -3.39 8.7 -7.12 4.79 -7.12 0 C -7.12 -4.78 -3.4 -8.69 1.31 -8.98"
+        },
+        {
+          "id": "8980",
+          "layerId": "8973",
+          "propertyName": "pathData",
+          "startTime": 0,
+          "endTime": 80,
+          "interpolator": "LINEAR",
+          "type": "path",
+          "fromValue": "M -1.39 -9 C -0.63 -8.09 1.63 -4.95 1.63 -0.03 C 1.63 4.9 -0.64 8.08 -1.39 9",
+          "toValue": "M -1.82 -9.04 C -1.82 -7.49 -1.82 -5.5 -1.82 -0.03 C -1.82 5.45 -1.82 7.79 -1.82 9.07"
+        },
+        {
+          "id": "8981",
+          "layerId": "8974",
+          "propertyName": "scaleY",
+          "startTime": 33,
+          "endTime": 33,
+          "interpolator": "LINEAR",
+          "type": "number",
+          "fromValue": 0,
+          "toValue": 1
+        },
+        {
+          "id": "8982",
+          "layerId": "8975",
+          "propertyName": "pathData",
+          "startTime": 25,
+          "endTime": 237,
+          "interpolator": "LINEAR",
+          "type": "path",
+          "fromValue": "M -1.29 8.99 C 3.42 8.7 7.16 4.79 7.16 0 C 7.16 -4.79 3.41 -8.71 -1.32 -8.98",
+          "toValue": "M -1.86 8.81 C -1.86 7.29 -1.86 5.51 -1.86 0.03 C -1.86 -5.44 -1.86 -7.58 -1.86 -8.84"
+        },
+        {
+          "id": "8983",
+          "layerId": "8976",
+          "propertyName": "scaleY",
+          "startTime": 50,
+          "endTime": 50,
+          "interpolator": "LINEAR",
+          "type": "number",
+          "fromValue": 0,
+          "toValue": 1
+        },
+        {
+          "id": "8984",
+          "layerId": "8973",
+          "propertyName": "pathData",
+          "startTime": 80,
+          "endTime": 325,
+          "interpolator": "LINEAR",
+          "type": "path",
+          "fromValue": "M -1.82 -9.04 C -1.82 -7.49 -1.82 -5.5 -1.82 -0.03 C -1.82 5.45 -1.82 7.79 -1.82 9.07",
+          "toValue": "M -2.36 -8.98 C -7.07 -8.7 -10.81 -4.79 -10.81 0 C -10.81 4.79 -7.07 8.71 -2.35 8.98"
+        },
+        {
+          "id": "8985",
+          "layerId": "8977",
+          "propertyName": "pathData",
+          "startTime": 80,
+          "endTime": 400,
+          "interpolator": "LINEAR",
+          "type": "path",
+          "fromValue": "M -1.29 -8.98 C 3.42 -8.7 7.16 -4.78 7.16 0 C 7.16 4.8 3.41 8.72 -1.32 8.99",
+          "toValue": "M -1.39 -9 C -0.63 -8.09 1.13 -4.95 1.13 -0.03 C 1.13 4.9 -0.64 8.08 -1.39 9"
+        },
+        {
+          "id": "8986",
+          "layerId": "8975",
+          "propertyName": "pathData",
+          "startTime": 237,
+          "endTime": 400,
+          "interpolator": "LINEAR",
+          "type": "path",
+          "fromValue": "M -1.86 8.81 C -1.86 7.29 -1.86 5.51 -1.86 0.03 C -1.86 -5.44 -1.86 -7.58 -1.86 -8.84",
+          "toValue": "M -2.3 9 C -3.06 8.08 -5.82 4.94 -5.82 0.03 C -5.82 -4.87 -3.08 -8.04 -2.31 -8.98"
+        },
+        {
+          "id": "8987",
+          "layerId": "8975",
+          "propertyName": "pathData",
+          "startTime": 400,
+          "endTime": 500,
+          "interpolator": "LINEAR",
+          "type": "path",
+          "fromValue": "M -2.3 9 C -3.06 8.08 -5.82 4.94 -5.82 0.03 C -5.82 -4.87 -3.08 -8.04 -2.31 -8.98",
+          "toValue": "M -2.3 9 C -3.06 8.08 -5.32 4.94 -5.32 0.03 C -5.32 -4.87 -3.08 -8.04 -2.31 -8.98"
+        },
+        {
+          "id": "8988",
+          "layerId": "8977",
+          "propertyName": "pathData",
+          "startTime": 400,
+          "endTime": 500,
+          "interpolator": "LINEAR",
+          "type": "path",
+          "fromValue": "M -1.39 -9 C -0.63 -8.09 1.13 -4.95 1.13 -0.03 C 1.13 4.9 -0.64 8.08 -1.39 9",
+          "toValue": "M -1.39 -9 C -0.63 -8.09 1.63 -4.95 1.63 -0.03 C 1.63 4.9 -0.64 8.08 -1.39 9"
+        }
+      ]
+    }
+  }
+}
