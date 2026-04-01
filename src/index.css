@@ -1715,7 +1715,8 @@ h6 {
   text-align: center;
   min-height: 480px;
   padding: 64px;
-  background-color: var(--md-sys-color-surface-container-low);
+  background: radial-gradient(ellipse 65% 300px at top center, color-mix(in srgb, var(--md-sys-color-primary) 6%, transparent) 0%, transparent 100%),
+              var(--md-sys-color-surface-container-low);
 }
 
 .hero-logo-wrap {
@@ -1732,10 +1733,21 @@ h6 {
   width: 100%;
   height: 100%;
   z-index: 2;
+  position: relative;
 }
 
 .hero-logo-glow {
-  display: none;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100px;
+  height: 100px;
+  background-color: var(--md-sys-color-primary);
+  filter: blur(32px);
+  opacity: 0.6;
+  border-radius: 50%;
+  z-index: 1;
 }
 
 .hero-badge {
