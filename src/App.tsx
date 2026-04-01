@@ -440,7 +440,6 @@ export default function App() {
             <div className={`details-panel ${panelOpen ? 'open' : ''}`}>
                 <div className="panel-header">
                     <div className="panel-title-wrap">
-                        <span className="panel-kicker">Details</span>
                         <h2>{selectedIcon?.name || 'Icon'}</h2>
                     </div>
                     <button className="close-btn" onClick={closePanel}>
@@ -450,21 +449,32 @@ export default function App() {
 
                 {selectedIcon && (
                     <>
-                        <div className="preview-box detail-section">
-                            <CanvasPlayer
-                                avd={selectedIcon.avd}
-                                colorOverrides={colorOverrides}
-                                playing={playing}
-                                loop={loop}
-                                speed={speed}
-                                currentTime={currentTime}
-                                onTimeUpdate={handleTimeUpdate}
-                                onEnded={handleEnded}
-                                canvasSize={200}
-                            />
-                        </div>
+                        <div className="player-stage detail-section">
+                            <div className="player-stage-header">
+                                <div>
+                                    <span className="player-stage-label">Preview</span>
+                                    <p className="player-stage-subtitle">Inspect motion, timing and color before export.</p>
+                                </div>
+                                <div className="player-stage-meta">
+                                    <span className="player-meta-pill">{selectedIcon.avd.drawable.viewportWidth}×{selectedIcon.avd.drawable.viewportHeight}</span>
+                                    <span className="player-meta-pill">{selectedIcon.avd.totalDuration}ms</span>
+                                </div>
+                            </div>
 
-                        <div className="detail-section">
+                            <div className="preview-box">
+                                <CanvasPlayer
+                                    avd={selectedIcon.avd}
+                                    colorOverrides={colorOverrides}
+                                    playing={playing}
+                                    loop={loop}
+                                    speed={speed}
+                                    currentTime={currentTime}
+                                    onTimeUpdate={handleTimeUpdate}
+                                    onEnded={handleEnded}
+                                    canvasSize={200}
+                                />
+                            </div>
+
                             <PlaybackControls
                                 playing={playing}
                                 onTogglePlay={handleTogglePlay}
@@ -478,19 +488,6 @@ export default function App() {
                                 onSeek={handleSeek}
                                 disabled={false}
                             />
-                        </div>
-
-                        <div className="info-grid-box detail-section">
-                            <div className="info-grid">
-                                <div className="info-card">
-                                    <span className="info-label">Viewport</span>
-                                    <span className="info-value">{selectedIcon.avd.drawable.viewportWidth}×{selectedIcon.avd.drawable.viewportHeight}</span>
-                                </div>
-                                <div className="info-card">
-                                    <span className="info-label">Duration</span>
-                                    <span className="info-value">{selectedIcon.avd.totalDuration}ms</span>
-                                </div>
-                            </div>
                         </div>
 
                         <div className="color-editor-box detail-section">

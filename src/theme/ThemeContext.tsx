@@ -1,4 +1,6 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import '../../material-theme/light.css';
+import '../../material-theme/dark.css';
 
 export type ThemeMode = 'light' | 'dark';
 
@@ -64,122 +66,86 @@ export interface ThemeColors {
   onTertiaryFixedVariant: string;
 }
 
-const LightTheme: ThemeColors = {
-  primary: '#0064efff',
-  surfaceTint: '#3D5F90',
-  onPrimary: '#FFFFFF',
-  primaryContainer: '#D5E3FF',
-  onPrimaryContainer: '#234776',
-  secondary: '#2F628C',
-  onSecondary: '#FFFFFF',
-  secondaryContainer: '#CEE5FF',
-  onSecondaryContainer: '#0F4A73',
-  tertiary: '#296A48',
-  onTertiary: '#FFFFFF',
-  tertiaryContainer: '#AEF2C6',
-  onTertiaryContainer: '#085231',
-  error: '#BA1A1A',
-  onError: '#FFFFFF',
-  errorContainer: '#FFDAD6',
-  onErrorContainer: '#93000A',
-  background: '#F9F9FF',
-  onBackground: '#191C20',
-  surface: '#F5FAFB',
-  onSurface: '#171D1E',
-  surfaceVariant: '#DDE3EA',
-  onSurfaceVariant: '#41484D',
-  surfaceDim: '#D5DBDC',
-  surfaceBright: '#F5FAFB',
-  surfaceContainerLowest: '#FFFFFF',
-  surfaceContainerLow: '#EFF5F6',
-  surfaceContainer: '#E9EFF0',
-  surfaceContainerHigh: '#E3E9EA',
-  surfaceContainerHighest: '#DEE3E5',
-  outline: '#71787E',
-  outlineVariant: '#C0C7CD',
-  shadow: '#000000',
-  scrim: '#000000',
-  inverseSurface: '#2B3133',
-  inverseOnSurface: '#ECF2F3',
-  inversePrimary: '#A6C8FF',
-  primaryFixed: '#D5E3FF',
-  onPrimaryFixed: '#001C3B',
-  primaryFixedDim: '#A6C8FF',
-  onPrimaryFixedVariant: '#234776',
-  secondaryFixed: '#CEE5FF',
-  onSecondaryFixed: '#001D33',
-  secondaryFixedDim: '#9BCBFB',
-  onSecondaryFixedVariant: '#0F4A73',
-  tertiaryFixed: '#AEF2C6',
-  onTertiaryFixed: '#002111',
-  tertiaryFixedDim: '#92D5AB',
-  onTertiaryFixedVariant: '#085231',
-};
+function colorWithAlpha(color: string, alpha: number): string {
+  if (!color) return `rgba(0, 0, 0, ${alpha})`;
 
-const DarkTheme: ThemeColors = {
-  primary: '#A6C8FF',
-  surfaceTint: '#A6C8FF',
-  onPrimary: '#02315F',
-  primaryContainer: '#234776',
-  onPrimaryContainer: '#D5E3FF',
-  secondary: '#9BCBFB',
-  onSecondary: '#003353',
-  secondaryContainer: '#0F4A73',
-  onSecondaryContainer: '#CEE5FF',
-  tertiary: '#92D5AB',
-  onTertiary: '#003920',
-  tertiaryContainer: '#085231',
-  onTertiaryContainer: '#AEF2C6',
-  error: '#FFB4AB',
-  onError: '#690005',
-  errorContainer: '#93000A',
-  onErrorContainer: '#FFDAD6',
-  background: '#111318',
-  onBackground: '#E1E2E9',
-  surface: '#0E1415',
-  onSurface: '#DEE3E5',
-  surfaceVariant: '#41484D',
-  onSurfaceVariant: '#C0C7CD',
-  surfaceDim: '#0E1415',
-  surfaceBright: '#343A3B',
-  surfaceContainerLowest: '#090F10',
-  surfaceContainerLow: '#171D1E',
-  surfaceContainer: '#1B2122',
-  surfaceContainerHigh: '#252B2C',
-  surfaceContainerHighest: '#303637',
-  outline: '#8B9297',
-  outlineVariant: '#41484D',
-  shadow: '#000000',
-  scrim: '#000000',
-  inverseSurface: '#DEE3E5',
-  inverseOnSurface: '#2B3133',
-  inversePrimary: '#3D5F90',
-  primaryFixed: '#D5E3FF',
-  onPrimaryFixed: '#001C3B',
-  primaryFixedDim: '#A6C8FF',
-  onPrimaryFixedVariant: '#234776',
-  secondaryFixed: '#CEE5FF',
-  onSecondaryFixed: '#001D33',
-  secondaryFixedDim: '#9BCBFB',
-  onSecondaryFixedVariant: '#0F4A73',
-  tertiaryFixed: '#AEF2C6',
-  onTertiaryFixed: '#002111',
-  tertiaryFixedDim: '#92D5AB',
-  onTertiaryFixedVariant: '#085231',
-};
+  if (color.startsWith('#')) {
+    let hex = color;
+    if (hex.length === 4) {
+      hex = '#' + hex[1] + hex[1] + hex[2] + hex[2] + hex[3] + hex[3];
+    }
+    const r = parseInt(hex.slice(1, 3), 16);
+    const g = parseInt(hex.slice(3, 5), 16);
+    const b = parseInt(hex.slice(5, 7), 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
 
-function getThemeColors(mode: ThemeMode): ThemeColors {
-  return mode === 'light' ? LightTheme : DarkTheme;
+  const rgbMatch = color.match(/rgb\(\s*([0-9]+)[,\s]+([0-9]+)[,\s]+([0-9]+)\s*\)/i);
+  if (rgbMatch) {
+    return `rgba(${rgbMatch[1]}, ${rgbMatch[2]}, ${rgbMatch[3]}, ${alpha})`;
+  }
+
+  return color;
 }
 
-function hexToRgba(hex: string, alpha: number): string {
-  if (hex.length === 4) {
-    hex = '#' + hex[1] + hex[1] + hex[2] + hex[2] + hex[3] + hex[3];
-  }
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+function cssVar(style: CSSStyleDeclaration, name: string): string {
+  return style.getPropertyValue(name).trim();
+}
+
+function getThemeColors(): ThemeColors {
+  const style = getComputedStyle(document.documentElement);
+
+  return {
+    primary: cssVar(style, '--md-sys-color-primary'),
+    surfaceTint: cssVar(style, '--md-sys-color-surface-tint'),
+    onPrimary: cssVar(style, '--md-sys-color-on-primary'),
+    primaryContainer: cssVar(style, '--md-sys-color-primary-container'),
+    onPrimaryContainer: cssVar(style, '--md-sys-color-on-primary-container'),
+    secondary: cssVar(style, '--md-sys-color-secondary'),
+    onSecondary: cssVar(style, '--md-sys-color-on-secondary'),
+    secondaryContainer: cssVar(style, '--md-sys-color-secondary-container'),
+    onSecondaryContainer: cssVar(style, '--md-sys-color-on-secondary-container'),
+    tertiary: cssVar(style, '--md-sys-color-tertiary'),
+    onTertiary: cssVar(style, '--md-sys-color-on-tertiary'),
+    tertiaryContainer: cssVar(style, '--md-sys-color-tertiary-container'),
+    onTertiaryContainer: cssVar(style, '--md-sys-color-on-tertiary-container'),
+    error: cssVar(style, '--md-sys-color-error'),
+    onError: cssVar(style, '--md-sys-color-on-error'),
+    errorContainer: cssVar(style, '--md-sys-color-error-container'),
+    onErrorContainer: cssVar(style, '--md-sys-color-on-error-container'),
+    background: cssVar(style, '--md-sys-color-background'),
+    onBackground: cssVar(style, '--md-sys-color-on-background'),
+    surface: cssVar(style, '--md-sys-color-surface'),
+    onSurface: cssVar(style, '--md-sys-color-on-surface'),
+    surfaceVariant: cssVar(style, '--md-sys-color-surface-variant'),
+    onSurfaceVariant: cssVar(style, '--md-sys-color-on-surface-variant'),
+    surfaceDim: cssVar(style, '--md-sys-color-surface-dim'),
+    surfaceBright: cssVar(style, '--md-sys-color-surface-bright'),
+    surfaceContainerLowest: cssVar(style, '--md-sys-color-surface-container-lowest'),
+    surfaceContainerLow: cssVar(style, '--md-sys-color-surface-container-low'),
+    surfaceContainer: cssVar(style, '--md-sys-color-surface-container'),
+    surfaceContainerHigh: cssVar(style, '--md-sys-color-surface-container-high'),
+    surfaceContainerHighest: cssVar(style, '--md-sys-color-surface-container-highest'),
+    outline: cssVar(style, '--md-sys-color-outline'),
+    outlineVariant: cssVar(style, '--md-sys-color-outline-variant'),
+    shadow: cssVar(style, '--md-sys-color-shadow'),
+    scrim: cssVar(style, '--md-sys-color-scrim'),
+    inverseSurface: cssVar(style, '--md-sys-color-inverse-surface'),
+    inverseOnSurface: cssVar(style, '--md-sys-color-inverse-on-surface'),
+    inversePrimary: cssVar(style, '--md-sys-color-inverse-primary'),
+    primaryFixed: cssVar(style, '--md-sys-color-primary-fixed'),
+    onPrimaryFixed: cssVar(style, '--md-sys-color-on-primary-fixed'),
+    primaryFixedDim: cssVar(style, '--md-sys-color-primary-fixed-dim'),
+    onPrimaryFixedVariant: cssVar(style, '--md-sys-color-on-primary-fixed-variant'),
+    secondaryFixed: cssVar(style, '--md-sys-color-secondary-fixed'),
+    onSecondaryFixed: cssVar(style, '--md-sys-color-on-secondary-fixed'),
+    secondaryFixedDim: cssVar(style, '--md-sys-color-secondary-fixed-dim'),
+    onSecondaryFixedVariant: cssVar(style, '--md-sys-color-on-secondary-fixed-variant'),
+    tertiaryFixed: cssVar(style, '--md-sys-color-tertiary-fixed'),
+    onTertiaryFixed: cssVar(style, '--md-sys-color-on-tertiary-fixed'),
+    tertiaryFixedDim: cssVar(style, '--md-sys-color-tertiary-fixed-dim'),
+    onTertiaryFixedVariant: cssVar(style, '--md-sys-color-on-tertiary-fixed-variant'),
+  };
 }
 
 interface ThemeContextType {
@@ -201,7 +167,57 @@ function getDefaultMode(): ThemeMode {
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<ThemeMode>(getDefaultMode);
-  const colors = getThemeColors(mode);
+  const [colors, setColors] = useState<ThemeColors>(() => ({
+    primary: '',
+    surfaceTint: '',
+    onPrimary: '',
+    primaryContainer: '',
+    onPrimaryContainer: '',
+    secondary: '',
+    onSecondary: '',
+    secondaryContainer: '',
+    onSecondaryContainer: '',
+    tertiary: '',
+    onTertiary: '',
+    tertiaryContainer: '',
+    onTertiaryContainer: '',
+    error: '',
+    onError: '',
+    errorContainer: '',
+    onErrorContainer: '',
+    background: '',
+    onBackground: '',
+    surface: '',
+    onSurface: '',
+    surfaceVariant: '',
+    onSurfaceVariant: '',
+    surfaceDim: '',
+    surfaceBright: '',
+    surfaceContainerLowest: '',
+    surfaceContainerLow: '',
+    surfaceContainer: '',
+    surfaceContainerHigh: '',
+    surfaceContainerHighest: '',
+    outline: '',
+    outlineVariant: '',
+    shadow: '',
+    scrim: '',
+    inverseSurface: '',
+    inverseOnSurface: '',
+    inversePrimary: '',
+    primaryFixed: '',
+    onPrimaryFixed: '',
+    primaryFixedDim: '',
+    onPrimaryFixedVariant: '',
+    secondaryFixed: '',
+    onSecondaryFixed: '',
+    secondaryFixedDim: '',
+    onSecondaryFixedVariant: '',
+    tertiaryFixed: '',
+    onTertiaryFixed: '',
+    tertiaryFixedDim: '',
+    onTertiaryFixedVariant: '',
+  }));
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, mode);
@@ -209,75 +225,19 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const root = document.documentElement;
-    const c = colors;
+    root.classList.remove('light', 'dark', 'theme-dark', 'theme-light');
+    root.classList.add(mode);
 
-    // Primary
-    root.style.setProperty('--md-sys-color-primary', c.primary);
-    root.style.setProperty('--md-sys-color-surface-tint', c.surfaceTint);
-    root.style.setProperty('--md-sys-color-on-primary', c.onPrimary);
-    root.style.setProperty('--md-sys-color-primary-container', c.primaryContainer);
-    root.style.setProperty('--md-sys-color-on-primary-container', c.onPrimaryContainer);
-    // Secondary
-    root.style.setProperty('--md-sys-color-secondary', c.secondary);
-    root.style.setProperty('--md-sys-color-on-secondary', c.onSecondary);
-    root.style.setProperty('--md-sys-color-secondary-container', c.secondaryContainer);
-    root.style.setProperty('--md-sys-color-on-secondary-container', c.onSecondaryContainer);
-    // Tertiary
-    root.style.setProperty('--md-sys-color-tertiary', c.tertiary);
-    root.style.setProperty('--md-sys-color-on-tertiary', c.onTertiary);
-    root.style.setProperty('--md-sys-color-tertiary-container', c.tertiaryContainer);
-    root.style.setProperty('--md-sys-color-on-tertiary-container', c.onTertiaryContainer);
-    // Error
-    root.style.setProperty('--md-sys-color-error', c.error);
-    root.style.setProperty('--md-sys-color-on-error', c.onError);
-    root.style.setProperty('--md-sys-color-error-container', c.errorContainer);
-    root.style.setProperty('--md-sys-color-on-error-container', c.onErrorContainer);
-    // Background
-    root.style.setProperty('--md-sys-color-background', c.background);
-    root.style.setProperty('--md-sys-color-on-background', c.onBackground);
-    // Surface
-    root.style.setProperty('--md-sys-color-surface', c.surface);
-    root.style.setProperty('--md-sys-color-on-surface', c.onSurface);
-    root.style.setProperty('--md-sys-color-surface-variant', c.surfaceVariant);
-    root.style.setProperty('--md-sys-color-on-surface-variant', c.onSurfaceVariant);
-    root.style.setProperty('--md-sys-color-surface-dim', c.surfaceDim);
-    root.style.setProperty('--md-sys-color-surface-bright', c.surfaceBright);
-    root.style.setProperty('--md-sys-color-surface-container-lowest', c.surfaceContainerLowest);
-    root.style.setProperty('--md-sys-color-surface-container-low', c.surfaceContainerLow);
-    root.style.setProperty('--md-sys-color-surface-container', c.surfaceContainer);
-    root.style.setProperty('--md-sys-color-surface-container-high', c.surfaceContainerHigh);
-    root.style.setProperty('--md-sys-color-surface-container-highest', c.surfaceContainerHighest);
-    // Outline
-    root.style.setProperty('--md-sys-color-outline', c.outline);
-    root.style.setProperty('--md-sys-color-outline-variant', c.outlineVariant);
-    // Utility
-    root.style.setProperty('--md-sys-color-shadow', c.shadow);
-    root.style.setProperty('--md-sys-color-scrim', c.scrim);
-    // Inverse
-    root.style.setProperty('--md-sys-color-inverse-surface', c.inverseSurface);
-    root.style.setProperty('--md-sys-color-inverse-on-surface', c.inverseOnSurface);
-    root.style.setProperty('--md-sys-color-inverse-primary', c.inversePrimary);
-    // Fixed
-    root.style.setProperty('--md-sys-color-primary-fixed', c.primaryFixed);
-    root.style.setProperty('--md-sys-color-on-primary-fixed', c.onPrimaryFixed);
-    root.style.setProperty('--md-sys-color-primary-fixed-dim', c.primaryFixedDim);
-    root.style.setProperty('--md-sys-color-on-primary-fixed-variant', c.onPrimaryFixedVariant);
-    root.style.setProperty('--md-sys-color-secondary-fixed', c.secondaryFixed);
-    root.style.setProperty('--md-sys-color-on-secondary-fixed', c.onSecondaryFixed);
-    root.style.setProperty('--md-sys-color-secondary-fixed-dim', c.secondaryFixedDim);
-    root.style.setProperty('--md-sys-color-on-secondary-fixed-variant', c.onSecondaryFixedVariant);
-    root.style.setProperty('--md-sys-color-tertiary-fixed', c.tertiaryFixed);
-    root.style.setProperty('--md-sys-color-on-tertiary-fixed', c.onTertiaryFixed);
-    root.style.setProperty('--md-sys-color-tertiary-fixed-dim', c.tertiaryFixedDim);
-    root.style.setProperty('--md-sys-color-on-tertiary-fixed-variant', c.onTertiaryFixedVariant);
+    const c = getThemeColors();
+    setColors(c);
 
     // Elevation Tints (Alpha of Primary)
     root.style.setProperty('--md-sys-elevation-0', 'transparent');
-    root.style.setProperty('--md-sys-elevation-1', hexToRgba(c.primary, 0.05));
-    root.style.setProperty('--md-sys-elevation-2', hexToRgba(c.primary, 0.08));
-    root.style.setProperty('--md-sys-elevation-3', hexToRgba(c.primary, 0.11));
-    root.style.setProperty('--md-sys-elevation-4', hexToRgba(c.primary, 0.12));
-    root.style.setProperty('--md-sys-elevation-5', hexToRgba(c.primary, 0.14));
+    root.style.setProperty('--md-sys-elevation-1', colorWithAlpha(c.primary, 0.05));
+    root.style.setProperty('--md-sys-elevation-2', colorWithAlpha(c.primary, 0.08));
+    root.style.setProperty('--md-sys-elevation-3', colorWithAlpha(c.primary, 0.11));
+    root.style.setProperty('--md-sys-elevation-4', colorWithAlpha(c.primary, 0.12));
+    root.style.setProperty('--md-sys-elevation-5', colorWithAlpha(c.primary, 0.14));
 
     // Legacy variable aliases
     root.style.setProperty('--bg-color', c.background);
@@ -299,10 +259,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
     document.body.style.backgroundColor = c.background;
     document.body.style.color = c.onSurface;
-
-    root.classList.toggle('theme-dark', mode === 'dark');
-    root.classList.toggle('theme-light', mode === 'light');
-  }, [colors, mode]);
+  }, [mode]);
 
   const toggleMode = () => {
     setMode(prev => (prev === 'light' ? 'dark' : 'light'));

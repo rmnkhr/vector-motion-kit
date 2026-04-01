@@ -21,6 +21,13 @@ const XIcon = ({ className }: { className?: string }) => (
     </svg>
 );
 
+const ArrowIcon = ({ className }: { className?: string }) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={className} width="16" height="16">
+        <path d="M7 17L17 7" />
+        <path d="M9 7h8v8" />
+    </svg>
+);
+
 const InfoPage: React.FC = () => {
     return (
         <div className="info-page">
@@ -53,24 +60,52 @@ const InfoPage: React.FC = () => {
                             <div className="member-profile">
                                 <img src={romanAvatar} alt="Roman" className="member-avatar" />
                                 <div className="member-info">
-                                    <span className="member-name">Roman Khrupa</span>
-                                    <span className="member-role">Creator & Dev</span>
+                                    <div className="member-meta">
+                                        <span className="member-name">Roman Khrupa</span>
+                                        <span className="member-role">Creator & Dev</span>
+                                    </div>
                                     <div className="member-links">
-                                        <a href="https://github.com/rmnkhr" target="_blank" rel="noreferrer"><GitHubIcon /></a>
-                                        <a href="https://linkedin.com/in/romankhrupa" target="_blank" rel="noreferrer"><LinkedInIcon /></a>
-                                        <a href="https://x.com/romankhrupa" target="_blank" rel="noreferrer"><XIcon /></a>
+                                        <a href="https://github.com/rmnkhr" target="_blank" rel="noreferrer" className="member-link-chip">
+                                            <GitHubIcon />
+                                            <span>GitHub</span>
+                                            <ArrowIcon className="member-link-arrow" />
+                                        </a>
+                                        <a href="https://linkedin.com/in/romankhrupa" target="_blank" rel="noreferrer" className="member-link-chip">
+                                            <LinkedInIcon />
+                                            <span>LinkedIn</span>
+                                            <ArrowIcon className="member-link-arrow" />
+                                        </a>
+                                        <a href="https://x.com/romankhrupa" target="_blank" rel="noreferrer" className="member-link-chip">
+                                            <XIcon />
+                                            <span>X</span>
+                                            <ArrowIcon className="member-link-arrow" />
+                                        </a>
                                     </div>
                                 </div>
                             </div>
                             <div className="member-profile">
                                 <img src={danyilAvatar} alt="Danyil" className="member-avatar" />
                                 <div className="member-info">
-                                    <span className="member-name">Danyil Kobzar</span>
-                                    <span className="member-role">Software Engineer</span>
+                                    <div className="member-meta">
+                                        <span className="member-name">Danyil Kobzar</span>
+                                        <span className="member-role">Software Engineer</span>
+                                    </div>
                                     <div className="member-links">
-                                        <a href="https://github.com/polodarb" target="_blank" rel="noreferrer"><GitHubIcon /></a>
-                                        <a href="https://www.linkedin.com/in/polodarb/" target="_blank" rel="noreferrer"><LinkedInIcon /></a>
-                                        <a href="https://x.com/polodarb" target="_blank" rel="noreferrer"><XIcon /></a>
+                                        <a href="https://github.com/polodarb" target="_blank" rel="noreferrer" className="member-link-chip">
+                                            <GitHubIcon />
+                                            <span>GitHub</span>
+                                            <ArrowIcon className="member-link-arrow" />
+                                        </a>
+                                        <a href="https://www.linkedin.com/in/polodarb/" target="_blank" rel="noreferrer" className="member-link-chip">
+                                            <LinkedInIcon />
+                                            <span>LinkedIn</span>
+                                            <ArrowIcon className="member-link-arrow" />
+                                        </a>
+                                        <a href="https://x.com/polodarb" target="_blank" rel="noreferrer" className="member-link-chip">
+                                            <XIcon />
+                                            <span>X</span>
+                                            <ArrowIcon className="member-link-arrow" />
+                                        </a>
                                     </div>
                                 </div>
                             </div>
@@ -78,7 +113,7 @@ const InfoPage: React.FC = () => {
                     </div>
 
                     {/* ShapeShifter Card */}
-                    <div className="info-card">
+                    <div className="info-card shapeshifter-card">
                         <div className="card-header">
                             <span className="material-symbols-rounded card-icon">shape_line</span>
                             <h2>ShapeShifter Format</h2>
