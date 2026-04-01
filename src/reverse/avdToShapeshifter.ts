@@ -128,8 +128,8 @@ function convertPath(p: VPath, nameToId: Map<string, string>): Record<string, un
     if (p.strokeWidth) obj.strokeWidth = p.strokeWidth;
     if (p.fillAlpha !== 1) obj.fillAlpha = p.fillAlpha;
     if (p.strokeAlpha !== 1) obj.strokeAlpha = p.strokeAlpha;
-    if (p.strokeLineCap && p.strokeLineCap !== 'butt') obj.strokeLineCap = p.strokeLineCap;
-    if (p.strokeLineJoin && p.strokeLineJoin !== 'miter') obj.strokeLineJoin = p.strokeLineJoin;
+    if (p.strokeLineCap && p.strokeLineCap !== 'butt') obj.strokeLinecap = p.strokeLineCap;
+    if (p.strokeLineJoin && p.strokeLineJoin !== 'miter') obj.strokeLinejoin = p.strokeLineJoin;
     if (p.strokeMiterLimit && p.strokeMiterLimit !== 4) obj.strokeMiterLimit = p.strokeMiterLimit;
     if (p.trimPathStart !== 0) obj.trimPathStart = p.trimPathStart;
     if (p.trimPathEnd !== 1) obj.trimPathEnd = p.trimPathEnd;
