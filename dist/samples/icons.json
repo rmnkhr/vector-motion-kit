@@ -24,19 +24,19 @@
     "name": "Language"
   },
   {
-    "file": "/samples/timer_transition.xml",
-    "name": "Timer Transition"
+    "file": "/samples/timer.shapeshifter",
+    "name": "Timer"
   },
   {
-    "file": "/samples/stopwatch.xml",
+    "file": "/samples/stopwatch.shapeshifter",
     "name": "Stopwatch"
   },
   {
-    "file": "/samples/bedtime.xml",
-    "name": "Bedtime"
+    "file": "/samples/alarm.shapeshifter",
+    "name": "Alarm"
   },
   {
-    "file": "/samples/alarm.xml",
-    "name": "Alarm"
+    "file": "/samples/share.shapeshifter",
+    "name": "Share"
   }
 ]
