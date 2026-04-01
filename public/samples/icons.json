@@ -20,8 +20,8 @@
     "name": "Morphing Animals"
   },
   {
-    "file": "/samples/avd_tab_world_clock_transition.shapeshifter",
-    "name": "World Clock"
+    "file": "/samples/sh_language.shapeshifter",
+    "name": "Language"
   },
   {
     "file": "/samples/timer_transition.xml",
