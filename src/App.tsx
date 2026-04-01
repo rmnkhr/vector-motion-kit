@@ -15,8 +15,6 @@ import DocsPage from './components/DocsPage';
 import ReversePage from './components/ReversePage';
 import InfoPage from './components/InfoPage';
 
-type ExportSize = 24 | 48;
-type ExportTone = 'dark' | 'light';
 type InitialUiState = {
     page: 'gallery' | 'docs' | 'reverse' | 'info';
     search: string;
@@ -24,8 +22,6 @@ type InitialUiState = {
     loop: boolean;
     icon: string;
     panel: boolean;
-    exportSize: ExportSize;
-    exportTone: ExportTone;
 };
 
 function parseInitialUiState(): InitialUiState {
@@ -37,8 +33,6 @@ function parseInitialUiState(): InitialUiState {
             loop: true,
             icon: '',
             panel: false,
-            exportSize: 24 as ExportSize,
-            exportTone: 'dark' as ExportTone,
         };
     }
 
@@ -48,10 +42,6 @@ function parseInitialUiState(): InitialUiState {
     const speedRaw = Number(p.get('speed'));
     const speed = [0.25, 0.5, 1].includes(speedRaw) ? speedRaw : 1;
     const loop = p.get('loop') !== '0';
-    const exportSizeRaw = Number(p.get('size'));
-    const exportSize: ExportSize = exportSizeRaw === 48 ? 48 : 24;
-    const exportTone: ExportTone = p.get('tone') === 'light' ? 'light' : 'dark';
-
     return {
         page,
         search: p.get('q') || '',
@@ -59,8 +49,6 @@ function parseInitialUiState(): InitialUiState {
         loop,
         icon: p.get('icon') || '',
         panel: p.get('panel') === '1',
-        exportSize,
-        exportTone,
     };
 }
 
@@ -84,8 +72,7 @@ export default function App() {
     const [panelOpen, setPanelOpen] = useState(initialUi.panel);
     const [activePage, setActivePage] = useState<'gallery' | 'docs' | 'reverse' | 'info'>(initialUi.page);
     const [pendingIconId, setPendingIconId] = useState(initialUi.icon);
-    const [exportSize, setExportSize] = useState<ExportSize>(initialUi.exportSize);
-    const [exportTone, setExportTone] = useState<ExportTone>(initialUi.exportTone);
+
 
     // Load built-in samples on mount
     useEffect(() => {
@@ -255,10 +242,9 @@ export default function App() {
         });
     }, []);
 
-    const handleExport = useCallback((sizeDp: ExportSize = exportSize, tone: ExportTone = exportTone) => {
+    const handleExport = useCallback(() => {
         if (!selectedIcon) return;
-        const tintColor = tone === 'dark' ? '#000000' : '#ffffff';
-        const xml = exportAvdXml(selectedIcon.avd, colorOverrides, { sizeDp, tintColor });
+        const xml = exportAvdXml(selectedIcon.avd, colorOverrides, { sizeDp: 24, tintColor: '#ffffff' });
         const blob = new Blob([xml], { type: 'text/xml' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -268,12 +254,12 @@ export default function App() {
             .toLowerCase()
             .replace(/[^a-z0-9]+/g, '_')
             .replace(/^_|_$/g, '');
-        a.download = `avd_${animName}_${sizeDp}dp_${tone}.xml`;
+        a.download = `avd_${animName}_24dp.xml`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-    }, [selectedIcon, colorOverrides, exportSize, exportTone]);
+    }, [selectedIcon, colorOverrides]);
 
     const handleDownloadShapeshifter = useCallback(() => {
         if (!selectedIcon) return;
@@ -323,15 +309,12 @@ export default function App() {
         if (speed !== 1) params.set('speed', String(speed));
         if (selectedIcon) params.set('icon', selectedIcon.id);
         if (panelOpen && selectedIcon) params.set('panel', '1');
-        if (exportSize !== 24) params.set('size', String(exportSize));
-        if (exportTone !== 'dark') params.set('tone', exportTone);
-
         const query = params.toString();
         const next = `${window.location.pathname}${query ? `?${query}` : ''}`;
         if (next !== `${window.location.pathname}${window.location.search}`) {
             window.history.replaceState(null, '', next);
         }
-    }, [activePage, searchQuery, loop, speed, selectedIcon, panelOpen, exportSize, exportTone]);
+    }, [activePage, searchQuery, loop, speed, selectedIcon, panelOpen]);
 
     const filteredIcons = searchQuery
         ? icons.filter(i => i.name.toLowerCase().includes(searchQuery.toLowerCase()))
@@ -498,47 +481,10 @@ export default function App() {
                             />
                         </div>
 
-                        <div className="export-presets detail-section">
-                            <div className="preset-row">
-                                <span className="preset-label">Size</span>
-                                <div className="preset-group">
-                                    <button
-                                        className={`preset-btn ${exportSize === 24 ? 'active' : ''}`}
-                                        onClick={() => setExportSize(24)}
-                                    >
-                                        24dp
-                                    </button>
-                                    <button
-                                        className={`preset-btn ${exportSize === 48 ? 'active' : ''}`}
-                                        onClick={() => setExportSize(48)}
-                                    >
-                                        48dp
-                                    </button>
-                                </div>
-                            </div>
-                            <div className="preset-row">
-                                <span className="preset-label">Tone</span>
-                                <div className="preset-group">
-                                    <button
-                                        className={`preset-btn ${exportTone === 'dark' ? 'active' : ''}`}
-                                        onClick={() => setExportTone('dark')}
-                                    >
-                                        Dark
-                                    </button>
-                                    <button
-                                        className={`preset-btn ${exportTone === 'light' ? 'active' : ''}`}
-                                        onClick={() => setExportTone('light')}
-                                    >
-                                        Light
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
                         <div className="export-actions">
-                            <button className="btn-export" onClick={() => handleExport()}>
+                            <button className="btn-export" onClick={handleExport}>
                                 <span className="material-symbols-rounded" style={{ fontSize: 18 }}>download</span>
-                                Export {exportSize}dp {exportTone}
+                                Export AVD
                             </button>
                             <button
                                 className="btn-export-icon"
