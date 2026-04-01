@@ -22,5 +22,21 @@
   {
     "file": "/samples/sh_language.shapeshifter",
     "name": "Language"
+  },
+  {
+    "file": "/samples/timer_transition.xml",
+    "name": "Timer Transition"
+  },
+  {
+    "file": "/samples/stopwatch.xml",
+    "name": "Stopwatch"
+  },
+  {
+    "file": "/samples/bedtime.xml",
+    "name": "Bedtime"
+  },
+  {
+    "file": "/samples/alarm.xml",
+    "name": "Alarm"
   }
 ]
