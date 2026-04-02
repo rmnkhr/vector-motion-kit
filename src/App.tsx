@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
-import LogoIcon from './logo.svg?react';
+import appLogo from './assets/images/app_logo.svg';
 import type { AnimatedVectorDrawable, ColorOverrides } from './parser/types';
 import { parseAvdXml } from './parser/avdParser';
 import { parseShapeShifterJson } from './parser/shapeshifterParser';
@@ -364,7 +364,8 @@ export default function App() {
                         <header className="header">
                             <div className="logo">
                                 <span className="logo-icon">
-                                    <LogoIcon className="logo-svg" />
+                                    <img src={appLogo} alt="Logo" />
+                                    <span className="logo-icon-glow" />
                                 </span>
                                 <h1>Vector Motion Kit</h1>
                             </div>

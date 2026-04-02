@@ -192,20 +192,33 @@ h6 {
 }
 
 .logo-icon {
+  position: relative;
   width: 40px;
   height: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--md-sys-color-primary);
-  color: var(--md-sys-color-on-primary);
-  border-radius: 12px;
-  font-size: 24px;
 }
 
 .logo-icon img {
-  width: 24px;
-  height: 24px;
+  width: 40px;
+  height: 40px;
+  position: relative;
+  z-index: 2;
+}
+
+.logo-icon-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 28px;
+  height: 28px;
+  background-color: var(--md-sys-color-primary);
+  filter: blur(14px);
+  opacity: 0.45;
+  border-radius: 50%;
+  z-index: 1;
 }
 
 .logo h1 {
