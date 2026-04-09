@@ -1,0 +1,222 @@
+{
+  "version": 1,
+  "layers": {
+    "vectorLayer": {
+      "id": "126",
+      "name": "vector",
+      "type": "vector",
+      "width": 24,
+      "height": 24,
+      "children": [
+        {
+          "id": "156",
+          "name": "center",
+          "type": "path",
+          "pathData": "M 4 13 C 3.717 13 3.479 12.904 3.288 12.713 C 3.096 12.521 3 12.283 3 12 C 3 11.717 3.096 11.479 3.288 11.287 C 3.479 11.096 3.717 11 4 11 L 20 11 C 20.283 11 20.521 11.096 20.712 11.287 C 20.904 11.479 21 11.717 21 12 C 21 12.283 20.904 12.521 20.712 12.713 C 20.521 12.904 20.283 13 20 13 L 4 13 Z",
+          "fillColor": "#000000",
+          "strokeAlpha": 0.4,
+          "strokeWidth": 1
+        },
+        {
+          "id": "113715",
+          "name": "bottom",
+          "type": "group",
+          "children": [
+            {
+              "id": "113712",
+              "name": "btn_right",
+              "type": "group",
+              "pivotX": 12,
+              "pivotY": 12,
+              "children": [
+                {
+                  "id": "113700",
+                  "name": "btn_right_1",
+                  "type": "path",
+                  "pathData": "M 12 12 L 20 12",
+                  "fillColor": "#000",
+                  "strokeColor": "#000000",
+                  "strokeWidth": 2,
+                  "strokeLinecap": "round"
+                }
+              ]
+            },
+            {
+              "id": "113711",
+              "name": "btn_left",
+              "type": "group",
+              "pivotX": 12,
+              "pivotY": 12,
+              "children": [
+                {
+                  "id": "113682",
+                  "name": "btn_left_1",
+                  "type": "path",
+                  "pathData": "M 4 12 L 12 12",
+                  "fillColor": "#000",
+                  "strokeColor": "#000000",
+                  "strokeWidth": 2,
+                  "strokeLinecap": "round"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "113767",
+          "name": "top",
+          "type": "group",
+          "children": [
+            {
+              "id": "113764",
+              "name": "top_right",
+              "type": "group",
+              "pivotX": 12,
+              "pivotY": 12,
+              "children": [
+                {
+                  "id": "113727",
+                  "name": "top_right_1",
+                  "type": "path",
+                  "pathData": "M 12 12 L 20 12",
+                  "fillColor": "#000",
+                  "strokeColor": "#000000",
+                  "strokeWidth": 2,
+                  "strokeLinecap": "round"
+                }
+              ]
+            },
+            {
+              "id": "113765",
+              "name": "top_left",
+              "type": "group",
+              "pivotX": 12,
+              "pivotY": 12,
+              "children": [
+                {
+                  "id": "113739",
+                  "name": "top_left_1",
+                  "type": "path",
+                  "pathData": "M 4 12 L 12 12",
+                  "fillColor": "#000",
+                  "strokeColor": "#000000",
+                  "strokeWidth": 2,
+                  "strokeLinecap": "round"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "hiddenLayerIds": []
+  },
+  "timeline": {
+    "animation": {
+      "id": "4",
+      "name": "anim",
+      "duration": 500,
+      "blocks": [
+        {
+          "id": "113713",
+          "layerId": "113712",
+          "propertyName": "rotation",
+          "startTime": 225,
+          "endTime": 500,
+          "interpolator": "FAST_OUT_SLOW_IN",
+          "type": "number",
+          "fromValue": 0,
+          "toValue": 45
+        },
+        {
+          "id": "113714",
+          "layerId": "113711",
+          "propertyName": "rotation",
+          "startTime": 225,
+          "endTime": 500,
+          "interpolator": "FAST_OUT_SLOW_IN",
+          "type": "number",
+          "fromValue": 0,
+          "toValue": -45
+        },
+        {
+          "id": "113717",
+          "layerId": "113715",
+          "propertyName": "translateY",
+          "startTime": 100,
+          "endTime": 250,
+          "interpolator": "FAST_OUT_SLOW_IN",
+          "type": "number",
+          "fromValue": 7,
+          "toValue": 0
+        },
+        {
+          "id": "113814",
+          "layerId": "113767",
+          "propertyName": "translateY",
+          "startTime": 100,
+          "endTime": 250,
+          "interpolator": "FAST_OUT_SLOW_IN",
+          "type": "number",
+          "fromValue": -7,
+          "toValue": 0
+        },
+        {
+          "id": "113815",
+          "layerId": "113764",
+          "propertyName": "rotation",
+          "startTime": 225,
+          "endTime": 500,
+          "interpolator": "FAST_OUT_SLOW_IN",
+          "type": "number",
+          "fromValue": 0,
+          "toValue": -45
+        },
+        {
+          "id": "113816",
+          "layerId": "113765",
+          "propertyName": "rotation",
+          "startTime": 225,
+          "endTime": 500,
+          "interpolator": "FAST_OUT_SLOW_IN",
+          "type": "number",
+          "fromValue": 0,
+          "toValue": 45
+        },
+        {
+          "id": "113818",
+          "layerId": "113715",
+          "propertyName": "translateY",
+          "startTime": 0,
+          "endTime": 100,
+          "interpolator": "FAST_OUT_SLOW_IN",
+          "type": "number",
+          "fromValue": 5,
+          "toValue": 7
+        },
+        {
+          "id": "113820",
+          "layerId": "113767",
+          "propertyName": "translateY",
+          "startTime": 0,
+          "endTime": 100,
+          "interpolator": "FAST_OUT_SLOW_IN",
+          "type": "number",
+          "fromValue": -5,
+          "toValue": -7
+        },
+        {
+          "id": "113822",
+          "layerId": "156",
+          "propertyName": "fillAlpha",
+          "startTime": 250,
+          "endTime": 300,
+          "interpolator": "FAST_OUT_SLOW_IN",
+          "type": "number",
+          "fromValue": 1,
+          "toValue": 0
+        }
+      ]
+    }
+  }
+}

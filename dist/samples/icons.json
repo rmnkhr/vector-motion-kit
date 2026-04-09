@@ -38,5 +38,9 @@
   {
     "file": "/samples/share.shapeshifter",
     "name": "Share"
+  },
+  {
+    "file": "/samples/humburger_to_close.shapeshifter",
+    "name": "Humburger to Close"
   }
 ]

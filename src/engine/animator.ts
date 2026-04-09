@@ -31,10 +31,36 @@ function applyTargetAnimation(
     const node = findNode(drawable.children, targetAnim.targetName);
     if (!node) return;
 
+    // Group animators by property — multiple sequential blocks can target the same prop
+    // (e.g. ShapeShifter splits one animation into [0→100ms] then [100→250ms] blocks).
+    // We must pick only the LAST block that has started; otherwise a finished earlier
+    // block clamps to its valueTo and overwrites the currently-active block's value.
+    const byProp = new Map<string, ObjectAnimatorModel[]>();
     for (const anim of targetAnim.animators) {
-        const value = computeAnimatedValue(anim, timeMs);
-        if (value === null) continue;
-        applyProperty(node, anim.propertyName, value);
+        const list = byProp.get(anim.propertyName);
+        if (list) list.push(anim);
+        else byProp.set(anim.propertyName, [anim]);
+    }
+
+    for (const anims of byProp.values()) {
+        // Sort ascending by startOffset so we can walk chronologically
+        const sorted = anims.slice().sort((a, b) => a.startOffset - b.startOffset);
+
+        // The active animator is the last one whose startOffset <= timeMs
+        let active: ObjectAnimatorModel | null = null;
+        for (const anim of sorted) {
+            if (timeMs >= anim.startOffset) active = anim;
+        }
+
+        if (active === null) {
+            // Animation hasn't started yet — hold the initial (fromValue) state of the first block
+            const first = sorted[0];
+            const v = interpolateValue(first.valueFrom, first.valueTo, 0, first.valueType);
+            if (v !== null) applyProperty(node, first.propertyName, v);
+        } else {
+            const value = computeAnimatedValue(active, timeMs);
+            if (value !== null) applyProperty(node, active.propertyName, value);
+        }
     }
 }
 
