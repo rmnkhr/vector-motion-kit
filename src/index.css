@@ -524,6 +524,7 @@ h6 {
 .controls-top-row {
   display: flex;
   justify-content: flex-end;
+  gap: 8px;
 }
 
 .controls-row {

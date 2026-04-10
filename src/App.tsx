@@ -64,6 +64,7 @@ export default function App() {
     const [icons, setIcons] = useState<IconEntry[]>([]);
     const [selectedIcon, setSelectedIcon] = useState<IconEntry | null>(null);
     const [playing, setPlaying] = useState(false);
+    const [reversed, setReversed] = useState(false);
     const [loop, setLoop] = useState(initialUi.loop);
     const [speed, setSpeed] = useState(initialUi.speed);
     const [currentTime, setCurrentTime] = useState(0);
@@ -214,6 +215,10 @@ export default function App() {
 
     const handleLoopToggle = useCallback(() => {
         setLoop(l => !l);
+    }, []);
+
+    const handleReverseToggle = useCallback(() => {
+        setReversed(r => !r);
     }, []);
 
     const handleEnded = useCallback(() => {
@@ -450,6 +455,7 @@ export default function App() {
                                     avd={selectedIcon.avd}
                                     colorOverrides={colorOverrides}
                                     playing={playing}
+                                    reversed={reversed}
                                     loop={loop}
                                     speed={speed}
                                     currentTime={currentTime}
@@ -465,6 +471,8 @@ export default function App() {
                                 onRestart={handleRestart}
                                 loop={loop}
                                 onLoopToggle={handleLoopToggle}
+                                reversed={reversed}
+                                onReverseToggle={handleReverseToggle}
                                 speed={speed}
                                 onSpeedChange={setSpeed}
                                 currentTime={currentTime}

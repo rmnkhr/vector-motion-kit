@@ -8,6 +8,8 @@ interface CanvasPlayerProps {
     avd: AnimatedVectorDrawable | null;
     colorOverrides: ColorOverrides;
     playing: boolean;
+    /** Bounce / ping-pong mode: → then ← (then → again if loop is on) */
+    reversed?: boolean;
     loop: boolean;
     speed: number;
     currentTime: number;
@@ -22,6 +24,7 @@ export default function CanvasPlayer({
     avd,
     colorOverrides,
     playing,
+    reversed = false,
     loop,
     speed,
     currentTime,
@@ -34,6 +37,8 @@ export default function CanvasPlayer({
     const lastTimestampRef = useRef<number>(0);
     const accumulatedTimeRef = useRef<number>(0);
     const pauseUntilRef = useRef<number | null>(null);
+    /** Internal playback direction: +1 = forward, -1 = backward */
+    const directionRef = useRef<1 | -1>(1);
     const { colors } = useTheme();
     const dprRef = useRef<number>(window.devicePixelRatio || 1);
 
@@ -70,11 +75,14 @@ export default function CanvasPlayer({
     useEffect(() => {
         if (!playing || !avd) return;
 
+        // Always start forward when playback begins
+        directionRef.current = 1;
         accumulatedTimeRef.current = currentTime;
         lastTimestampRef.current = 0;
         pauseUntilRef.current = null;
 
         const tick = (timestamp: number) => {
+            // ── Pause guard (used for loop/bounce hold) ──────────────────────
             if (pauseUntilRef.current !== null) {
                 if (timestamp < pauseUntilRef.current) {
                     animFrameRef.current = requestAnimationFrame(tick);
@@ -90,28 +98,50 @@ export default function CanvasPlayer({
 
             const delta = (timestamp - lastTimestampRef.current) * speed;
             lastTimestampRef.current = timestamp;
-            accumulatedTimeRef.current += delta;
+
+            // Advance time in current direction
+            accumulatedTimeRef.current += delta * directionRef.current;
 
             const totalDuration = avd.totalDuration;
 
-            if (totalDuration > 0 && accumulatedTimeRef.current >= totalDuration) {
-                if (loop) {
-                    // Hold on the last frame briefly before restarting loop.
-                    accumulatedTimeRef.current = totalDuration;
-                    onTimeUpdate(accumulatedTimeRef.current);
-                    draw(accumulatedTimeRef.current);
+            // ── Reached the END (going forward) ─────────────────────────────
+            if (directionRef.current === 1 && totalDuration > 0 && accumulatedTimeRef.current >= totalDuration) {
+                accumulatedTimeRef.current = totalDuration;
+                onTimeUpdate(totalDuration);
+                draw(totalDuration);
+
+                if (reversed) {
+                    // Bounce: switch to reverse direction
+                    directionRef.current = -1;
+                    pauseUntilRef.current = timestamp + LOOP_DELAY_MS;
+                    animFrameRef.current = requestAnimationFrame(tick);
+                } else if (loop) {
+                    // Regular loop: jump back to start
                     accumulatedTimeRef.current = 0;
                     pauseUntilRef.current = timestamp + LOOP_DELAY_MS;
                     animFrameRef.current = requestAnimationFrame(tick);
-                    return;
                 } else {
-                    // Clamp to end and stop
-                    accumulatedTimeRef.current = totalDuration;
-                    onTimeUpdate(accumulatedTimeRef.current);
-                    draw(accumulatedTimeRef.current);
                     onEnded?.();
-                    return; // Don't request next frame
                 }
+                return;
+            }
+
+            // ── Reached the START (going backward in bounce mode) ────────────
+            if (directionRef.current === -1 && accumulatedTimeRef.current <= 0) {
+                accumulatedTimeRef.current = 0;
+                onTimeUpdate(0);
+                draw(0);
+
+                if (loop) {
+                    // Continue bouncing: switch back to forward
+                    directionRef.current = 1;
+                    pauseUntilRef.current = timestamp + LOOP_DELAY_MS;
+                    animFrameRef.current = requestAnimationFrame(tick);
+                } else {
+                    // No loop: stop at the beginning
+                    onEnded?.();
+                }
+                return;
             }
 
             onTimeUpdate(accumulatedTimeRef.current);
@@ -127,7 +157,7 @@ export default function CanvasPlayer({
                 cancelAnimationFrame(animFrameRef.current);
             }
         };
-    }, [playing, avd, speed, loop, draw, onTimeUpdate, onEnded]);
+    }, [playing, reversed, avd, speed, loop, draw, onTimeUpdate, onEnded]);
 
     // Draw on non-playing state / time scrub
     useEffect(() => {

@@ -6,6 +6,9 @@ interface PlaybackControlsProps {
     onRestart: () => void;
     loop: boolean;
     onLoopToggle: () => void;
+    /** Bounce / ping-pong mode toggle */
+    reversed: boolean;
+    onReverseToggle: () => void;
     speed: number;
     onSpeedChange: (speed: number) => void;
     currentTime: number;
@@ -22,6 +25,8 @@ export default function PlaybackControls({
     onRestart,
     loop,
     onLoopToggle,
+    reversed,
+    onReverseToggle,
     speed,
     onSpeedChange,
     currentTime,
@@ -46,8 +51,17 @@ export default function PlaybackControls({
 
     return (
         <div className="playback-controls">
-            {/* Top row: repeat button pushed to the right */}
+            {/* Top row: Reverse toggle + Repeat toggle */}
             <div className="controls-top-row">
+                <button
+                    className={`control-btn${reversed ? ' control-btn--active' : ''}`}
+                    onClick={onReverseToggle}
+                    disabled={disabled}
+                    title={reversed ? 'Bounce: On (→ ←)' : 'Bounce: Off'}
+                    id="btn-reverse-toggle"
+                >
+                    <span className="material-symbols-rounded">fast_rewind</span>
+                </button>
                 <button
                     className={`control-btn${loop ? ' control-btn--active' : ''}`}
                     onClick={onLoopToggle}
