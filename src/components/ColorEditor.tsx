@@ -32,17 +32,47 @@ export default function ColorEditor({ drawable, colorOverrides, onColorChange }:
         );
     }
 
+    const autocolor = (e: React.MouseEvent) => {
+        e.stopPropagation();
+        colorEntries.forEach(entry => {
+            const h = Math.floor(Math.random() * 360);
+            const s = 60 + Math.random() * 40; // 60-100%
+            const l = 75 + Math.random() * 15; // 75-90%
+            
+            // HSL to HEX inline calculation
+            const lNormalized = l / 100;
+            const a = (s * Math.min(lNormalized, 1 - lNormalized)) / 100;
+            const f = (n: number) => {
+                const k = (n + h / 30) % 12;
+                const color = lNormalized - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+                return Math.round(255 * color).toString(16).padStart(2, '0');
+            };
+            const hex = `#${f(0)}${f(8)}${f(4)}`;
+            
+            onColorChange(entry.pathName, entry.property, hex);
+        });
+    };
+
     return (
         <div className="color-editor">
-            <button
+            <div
                 className="color-editor-toggle"
                 onClick={() => setCollapsed(c => !c)}
             >
                 <h3 className="section-title">🎨 Color Override</h3>
-                <span className={`material-symbols-rounded color-editor-chevron ${collapsed ? '' : 'open'}`}>
-                    expand_more
-                </span>
-            </button>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <button
+                        onClick={autocolor}
+                        className="speed-btn"
+                        style={{ margin: 0 }}
+                    >
+                        Colorize
+                    </button>
+                    <span className={`material-symbols-rounded color-editor-chevron ${collapsed ? '' : 'open'}`}>
+                        expand_more
+                    </span>
+                </div>
+            </div>
             {!collapsed && (
                 <div className="color-list">
                     {colorEntries.map((entry, i) => {
