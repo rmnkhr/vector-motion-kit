@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "layers": {
+    "vectorLayer": {
+      "id": "1182",
+      "name": "back_to_x",
+      "type": "vector",
+      "children": [
+        {
+          "id": "69892",
+          "name": "morph_rotate",
+          "type": "group",
+          "pivotX": 12,
+          "pivotY": 12,
+          "children": [
+            {
+              "id": "1180",
+              "name": "slash_01",
+              "type": "path",
+              "pathData": "M 4.999 17.586 L 17.586 4.999 L 19 6.414 L 6.414 19 Z",
+              "fillColor": "#000",
+              "strokeWidth": 1
+            },
+            {
+              "id": "19511",
+              "name": "slash_02",
+              "type": "path",
+              "pathData": "M 4.999 6.414 L 6.414 5 L 19 17.586 L 17.586 19 Z",
+              "fillColor": "#000",
+              "strokeWidth": 1
+            },
+            {
+              "id": "109517",
+              "name": "arrow_middle_translate_x",
+              "type": "group",
+              "children": [
+                {
+                  "id": "102120",
+                  "name": "arrow_middle_morph",
+                  "type": "path",
+                  "pathData": "",
+                  "fillColor": "#000",
+                  "strokeWidth": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "hiddenLayerIds": []
+  },
+  "timeline": {
+    "animation": {
+      "id": "2",
+      "name": "anim",
+      "duration": 300,
+      "blocks": [
+        {
+          "id": "1206",
+          "layerId": "1180",
+          "propertyName": "pathData",
+          "startTime": 0,
+          "endTime": 300,
+          "interpolator": "FAST_OUT_SLOW_IN",
+          "type": "path",
+          "fromValue": "M 5 11 L 12 4 L 13.42 5.41 L 7.83 11 Z",
+          "toValue": "M 4.999 17.586 L 17.586 4.999 L 19 6.414 L 6.414 19 Z"
+        },
+        {
+          "id": "19543",
+          "layerId": "19511",
+          "propertyName": "pathData",
+          "startTime": 0,
+          "endTime": 300,
+          "interpolator": "FAST_OUT_SLOW_IN",
+          "type": "path",
+          "fromValue": "M 5 13 L 7.83 13 L 13.42 18.59 L 12 20 Z",
+          "toValue": "M 5 6.414 L 6.414 5 L 19 17.586 L 17.586 19 Z"
+        },
+        {
+          "id": "69893",
+          "layerId": "69892",
+          "propertyName": "rotation",
+          "startTime": 0,
+          "endTime": 300,
+          "interpolator": "FAST_OUT_SLOW_IN",
+          "type": "number",
+          "fromValue": 0,
+          "toValue": 180
+        },
+        {
+          "id": "102144",
+          "layerId": "102120",
+          "propertyName": "pathData",
+          "startTime": 0,
+          "endTime": 240,
+          "interpolator": "FAST_OUT_SLOW_IN",
+          "type": "path",
+          "fromValue": "M 5 13 L 20 13 L 20 11 L 5 11 L 4 12 Z",
+          "toValue": "M 5 13 L 5.5 13 L 5.5 11 L 5 11 L 4 12 Z"
+        },
+        {
+          "id": "110738",
+          "layerId": "109517",
+          "propertyName": "translateX",
+          "startTime": 0,
+          "endTime": 290,
+          "interpolator": "FAST_OUT_SLOW_IN",
+          "type": "number",
+          "fromValue": 0,
+          "toValue": 8
+        }
+      ]
+    }
+  }
+}

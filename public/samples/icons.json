@@ -42,5 +42,25 @@
   {
     "file": "/samples/hamburger_to_close.shapeshifter",
     "name": "Hamburger to Close"
+  },
+  {
+    "file": "/samples/back_to_x.shapeshifter",
+    "name": "Back to X"
+  },
+  {
+    "file": "/samples/close_to_drawer.shapeshifter",
+    "name": "Close to Drawer"
+  },
+  {
+    "file": "/samples/drawer_to_close.shapeshifter",
+    "name": "Drawer to Close"
+  },
+  {
+    "file": "/samples/plus_to_checkbox.shapeshifter",
+    "name": "Plus to Checkbox"
+  },
+  {
+    "file": "/samples/x_to_back.shapeshifter",
+    "name": "X to Back"
   }
 ]

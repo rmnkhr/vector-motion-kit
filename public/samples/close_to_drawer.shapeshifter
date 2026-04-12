@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "layers": {
+    "vectorLayer": {
+      "id": "22",
+      "name": "close_to_drawer",
+      "type": "vector",
+      "width": 24,
+      "height": 24,
+      "children": [
+        {
+          "id": "23",
+          "name": "bounds",
+          "type": "path",
+          "pathData": "M 0 0 L 24 0 L 24 24 L 0 24 Z",
+          "fillAlpha": 0,
+          "strokeWidth": 1
+        },
+        {
+          "id": "24",
+          "name": "vectors",
+          "type": "group",
+          "rotation": 225,
+          "pivotX": 12,
+          "pivotY": 12,
+          "children": [
+            {
+              "id": "25",
+              "name": "bottom_group",
+              "type": "group",
+              "pivotX": 12,
+              "pivotY": 12,
+              "translateY": -4,
+              "children": [
+                {
+                  "id": "26",
+                  "name": "bottom",
+                  "type": "path",
+                  "pathData": "M 5 16 L 19 16",
+                  "fillColor": "#000",
+                  "strokeColor": "#000000",
+                  "strokeWidth": 2,
+                  "strokeLinecap": "square"
+                }
+              ]
+            },
+            {
+              "id": "27",
+              "name": "middle_group",
+              "type": "group",
+              "rotation": 90,
+              "pivotX": 12,
+              "pivotY": 12,
+              "children": [
+                {
+                  "id": "28",
+                  "name": "middle",
+                  "type": "path",
+                  "pathData": "M 5 12 L 19 12",
+                  "fillColor": "#000",
+                  "strokeColor": "#000000",
+                  "strokeWidth": 2,
+                  "strokeLinecap": "square"
+                }
+              ]
+            },
+            {
+              "id": "29",
+              "name": "top_group",
+              "type": "group",
+              "pivotX": 12,
+              "pivotY": 12,
+              "translateY": 4,
+              "children": [
+                {
+                  "id": "30",
+                  "name": "top",
+                  "type": "path",
+                  "pathData": "M 5 8 L 19 8",
+                  "fillColor": "#000",
+                  "strokeColor": "#000000",
+                  "strokeWidth": 2,
+                  "strokeLinecap": "square"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "hiddenLayerIds": []
+  },
+  "timeline": {
+    "animation": {
+      "id": "31",
+      "name": "close_to_burger",
+      "duration": 300,
+      "blocks": [
+        {
+          "id": "32",
+          "layerId": "24",
+          "propertyName": "rotation",
+          "startTime": 0,
+          "endTime": 300,
+          "interpolator": "FAST_OUT_SLOW_IN",
+          "type": "number",
+          "fromValue": 225,
+          "toValue": 360
+        },
+        {
+          "id": "33",
+          "layerId": "25",
+          "propertyName": "translateY",
+          "startTime": 80,
+          "endTime": 300,
+          "interpolator": "FAST_OUT_SLOW_IN",
+          "type": "number",
+          "fromValue": -4,
+          "toValue": 0
+        },
+        {
+          "id": "34",
+          "layerId": "29",
+          "propertyName": "translateY",
+          "startTime": 80,
+          "endTime": 300,
+          "interpolator": "FAST_OUT_SLOW_IN",
+          "type": "number",
+          "fromValue": 4,
+          "toValue": 0
+        },
+        {
+          "id": "35",
+          "layerId": "27",
+          "propertyName": "rotation",
+          "startTime": 0,
+          "endTime": 110,
+          "interpolator": "ACCELERATE",
+          "type": "number",
+          "fromValue": 90,
+          "toValue": 180
+        }
+      ]
+    }
+  }
+}
