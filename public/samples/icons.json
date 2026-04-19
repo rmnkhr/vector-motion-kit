@@ -62,5 +62,13 @@
   {
     "file": "/samples/x_to_back.shapeshifter",
     "name": "X to Back"
+  },
+  {
+    "file": "/samples/settings.shapeshifter",
+    "name": "Settings"
+  },
+  {
+    "file": "/samples/edit.shapeshifter",
+    "name": "Edit"
   }
 ]
