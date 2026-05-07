@@ -390,26 +390,19 @@ const MeshGradientPage: React.FC = () => {
                         >
                             {grid.map((row, r) => row.map((pt, c) => {
                                 const { x, y } = ptPx(pt);
-                                return (
-                                    <React.Fragment key={`lines-${r}-${c}`}>
-                                        {c < cols - 1 && <line x1={x} y1={y} x2={ptPx(grid[r][c + 1]).x} y2={ptPx(grid[r][c + 1]).y} stroke="rgba(255,255,255,0.25)" strokeWidth={1} />}
-                                        {r < rows - 1 && <line x1={x} y1={y} x2={ptPx(grid[r + 1][c]).x} y2={ptPx(grid[r + 1][c]).y} stroke="rgba(255,255,255,0.25)" strokeWidth={1} />}
-                                    </React.Fragment>
-                                );
-                            }))}
-
-                            {grid.map((row, r) => row.map((pt, c) => {
-                                const { x, y } = ptPx(pt);
                                 const isSel = sel && sel[0] === r && sel[1] === c;
                                 return (
                                     <g key={`handle-${r}-${c}`} onMouseDown={e => handleMouseDown(e, r, c)} style={{ cursor: 'grab' }}>
                                         <circle cx={x} cy={y} r={HANDLE_R + 5} fill="transparent" />
                                         <circle
                                             cx={x} cy={y} r={HANDLE_R}
-                                            fill={isSel ? pt.color : 'transparent'}
+                                            fill={pt.color}
                                             stroke="white"
                                             strokeWidth={isSel ? 2.5 : 2}
-                                            style={{ filter: isSel ? `drop-shadow(0 0 6px ${pt.color})` : undefined }}
+                                            style={{
+                                                filter: isSel ? `drop-shadow(0 0 6px ${pt.color})` : 'drop-shadow(0 2px 4px rgba(0,0,0,0.2))',
+                                                transition: 'r 0.2s, stroke-width 0.2s'
+                                            }}
                                         />
                                     </g>
                                 );
