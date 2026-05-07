@@ -21,6 +21,17 @@ function rgbToHex(r: number, g: number, b: number): string {
     return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
 }
 
+function hslToHex(h: number, s: number, l: number): string {
+    l /= 100;
+    const a = s * Math.min(l, 1 - l) / 100;
+    const f = (n: number) => {
+        const k = (n + h / 30) % 12;
+        const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+        return Math.round(255 * color).toString(16).padStart(2, '0');
+    };
+    return `#${f(0)}${f(8)}${f(4)}`;
+}
+
 function blerp(u: number, v: number, a: number, b: number, c: number, d: number): number {
     return (1 - v) * ((1 - u) * a + u * b) + v * ((1 - u) * c + u * d);
 }
@@ -223,6 +234,26 @@ const MeshGradientPage: React.FC = () => {
         setSelectedPoint([0, 0]);
     }, []);
 
+    const shuffleColors = useCallback(() => {
+        const baseHue = Math.random() * 360;
+        const hueRange = 60 + Math.random() * 180;
+        const saturation = 65 + Math.random() * 20;
+        const lightness = 45 + Math.random() * 15;
+
+        setGrid(prev => 
+            prev.map(row => 
+                row.map(pt => ({
+                    ...pt,
+                    color: hslToHex(
+                        (baseHue + Math.random() * hueRange) % 360,
+                        saturation + (Math.random() * 10 - 5),
+                        lightness + (Math.random() * 10 - 5)
+                    )
+                }))
+            )
+        );
+    }, []);
+
     // Re-render whenever grid/size/showPoints change (idle state).
     // Skip when dragging — canvas is already painted directly in handleMouseMove.
     useEffect(() => {
@@ -338,50 +369,54 @@ const MeshGradientPage: React.FC = () => {
     return (
         <div className="mesh-page">
             {/* Canvas area */}
-            <div className="mesh-canvas-wrap" ref={containerRef}>
-                <canvas
-                    ref={displayRef}
-                    className="mesh-canvas"
-                    width={canvasSize.w}
-                    height={canvasSize.h}
-                />
+            <div className="mesh-canvas-area">
+                <div className="mesh-canvas-card">
+                    <div className="mesh-canvas-viewport" ref={containerRef}>
+                        <canvas
+                            ref={displayRef}
+                            className="mesh-canvas"
+                            width={canvasSize.w}
+                            height={canvasSize.h}
+                        />
+                    </div>
 
-                {/* SVG handle + mesh-line overlay */}
-                {showPoints && (
-                    <svg
-                        className="mesh-handles-svg"
-                        width={canvasSize.w}
-                        height={canvasSize.h}
-                        style={{ position: 'absolute', top: 0, left: 0, cursor: dragging ? 'grabbing' : 'default' }}
-                    >
-                        {grid.map((row, r) => row.map((pt, c) => {
-                            const { x, y } = ptPx(pt);
-                            return (
-                                <React.Fragment key={`lines-${r}-${c}`}>
-                                    {c < cols - 1 && <line x1={x} y1={y} x2={ptPx(grid[r][c + 1]).x} y2={ptPx(grid[r][c + 1]).y} stroke="rgba(255,255,255,0.25)" strokeWidth={1} />}
-                                    {r < rows - 1 && <line x1={x} y1={y} x2={ptPx(grid[r + 1][c]).x} y2={ptPx(grid[r + 1][c]).y} stroke="rgba(255,255,255,0.25)" strokeWidth={1} />}
-                                </React.Fragment>
-                            );
-                        }))}
+                    {/* SVG handle + mesh-line overlay */}
+                    {showPoints && (
+                        <svg
+                            className="mesh-handles-svg"
+                            width={canvasSize.w}
+                            height={canvasSize.h}
+                            style={{ cursor: dragging ? 'grabbing' : 'default' }}
+                        >
+                            {grid.map((row, r) => row.map((pt, c) => {
+                                const { x, y } = ptPx(pt);
+                                return (
+                                    <React.Fragment key={`lines-${r}-${c}`}>
+                                        {c < cols - 1 && <line x1={x} y1={y} x2={ptPx(grid[r][c + 1]).x} y2={ptPx(grid[r][c + 1]).y} stroke="rgba(255,255,255,0.25)" strokeWidth={1} />}
+                                        {r < rows - 1 && <line x1={x} y1={y} x2={ptPx(grid[r + 1][c]).x} y2={ptPx(grid[r + 1][c]).y} stroke="rgba(255,255,255,0.25)" strokeWidth={1} />}
+                                    </React.Fragment>
+                                );
+                            }))}
 
-                        {grid.map((row, r) => row.map((pt, c) => {
-                            const { x, y } = ptPx(pt);
-                            const isSel = sel && sel[0] === r && sel[1] === c;
-                            return (
-                                <g key={`handle-${r}-${c}`} onMouseDown={e => handleMouseDown(e, r, c)} style={{ cursor: 'grab' }}>
-                                    <circle cx={x} cy={y} r={HANDLE_R + 5} fill="transparent" />
-                                    <circle
-                                        cx={x} cy={y} r={HANDLE_R}
-                                        fill={isSel ? pt.color : 'transparent'}
-                                        stroke="white"
-                                        strokeWidth={isSel ? 2.5 : 2}
-                                        style={{ filter: isSel ? `drop-shadow(0 0 6px ${pt.color})` : undefined }}
-                                    />
-                                </g>
-                            );
-                        }))}
-                    </svg>
-                )}
+                            {grid.map((row, r) => row.map((pt, c) => {
+                                const { x, y } = ptPx(pt);
+                                const isSel = sel && sel[0] === r && sel[1] === c;
+                                return (
+                                    <g key={`handle-${r}-${c}`} onMouseDown={e => handleMouseDown(e, r, c)} style={{ cursor: 'grab' }}>
+                                        <circle cx={x} cy={y} r={HANDLE_R + 5} fill="transparent" />
+                                        <circle
+                                            cx={x} cy={y} r={HANDLE_R}
+                                            fill={isSel ? pt.color : 'transparent'}
+                                            stroke="white"
+                                            strokeWidth={isSel ? 2.5 : 2}
+                                            style={{ filter: isSel ? `drop-shadow(0 0 6px ${pt.color})` : undefined }}
+                                        />
+                                    </g>
+                                );
+                            }))}
+                        </svg>
+                    )}
+                </div>
             </div>
 
             {/* Controls panel */}
@@ -391,15 +426,16 @@ const MeshGradientPage: React.FC = () => {
                     <section className="mesh-section">
                         <div className="mesh-section-header">
                             <span className="mesh-section-title">Colors</span>
-                            <button className="mesh-icon-btn" title="Randomize selected" onClick={() => {
-                                if (sel) updateColor(sel[0], sel[1], rgbToHex(
-                                    Math.floor(Math.random() * 255),
-                                    Math.floor(Math.random() * 255),
-                                    Math.floor(Math.random() * 255),
-                                ));
-                            }}>
-                                <span className="material-symbols-rounded" style={{ fontSize: 18 }}>add</span>
-                            </button>
+                            <div style={{ display: 'flex', gap: 6 }}>
+                                <button className="mesh-icon-btn" title="Shuffle all colors" onClick={shuffleColors}>
+                                    <span className="material-symbols-rounded" style={{ fontSize: 18 }}>palette</span>
+                                </button>
+                                <button className="mesh-icon-btn" title="Randomize selected" onClick={() => {
+                                    if (sel) updateColor(sel[0], sel[1], hslToHex(Math.random() * 360, 70, 60));
+                                }}>
+                                    <span className="material-symbols-rounded" style={{ fontSize: 18 }}>add</span>
+                                </button>
+                            </div>
                         </div>
                         <div className="mesh-palette-row">
                             {paletteColors.map((color, i) => (
