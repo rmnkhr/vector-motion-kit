@@ -14,9 +14,10 @@ import ThemeToggle from './components/ThemeToggle';
 import DocsPage from './components/DocsPage';
 import ReversePage from './components/ReversePage';
 import InfoPage from './components/InfoPage';
+import MeshGradientPage from './components/MeshGradientPage';
 
 type InitialUiState = {
-    page: 'gallery' | 'docs' | 'reverse' | 'info';
+    page: 'gallery' | 'docs' | 'reverse' | 'info' | 'mesh';
     search: string;
     speed: number;
     loop: boolean;
@@ -38,7 +39,7 @@ function parseInitialUiState(): InitialUiState {
 
     const p = new URLSearchParams(window.location.search);
     const pageParam = p.get('page');
-    const page = (pageParam === 'docs' || pageParam === 'reverse' || pageParam === 'info') ? pageParam : 'gallery';
+    const page = (pageParam === 'docs' || pageParam === 'reverse' || pageParam === 'info' || pageParam === 'mesh') ? pageParam : 'gallery';
     const speedRaw = Number(p.get('speed'));
     const speed = [0.25, 0.5, 1].includes(speedRaw) ? speedRaw : 1;
     const loop = p.get('loop') !== '0';
@@ -71,7 +72,7 @@ export default function App() {
     const [colorOverrides, setColorOverrides] = useState<ColorOverrides>(new Map());
     const [searchQuery, setSearchQuery] = useState(initialUi.search);
     const [panelOpen, setPanelOpen] = useState(initialUi.panel);
-    const [activePage, setActivePage] = useState<'gallery' | 'docs' | 'reverse' | 'info'>(initialUi.page);
+    const [activePage, setActivePage] = useState<'gallery' | 'docs' | 'reverse' | 'info' | 'mesh'>(initialUi.page);
     const [pendingIconId, setPendingIconId] = useState(initialUi.icon);
 
 
@@ -351,6 +352,13 @@ export default function App() {
                     <span className="nav-label">Reverse</span>
                 </div>
                 <div
+                    className={`nav-item ${activePage === 'mesh' ? 'active' : ''}`}
+                    onClick={() => setActivePage('mesh')}
+                >
+                    <span className="material-symbols-rounded">gradient</span>
+                    <span className="nav-label">Mesh</span>
+                </div>
+                <div
                     className={`nav-item ${activePage === 'info' ? 'active' : ''}`}
                     onClick={() => setActivePage('info')}
                 >
@@ -412,6 +420,8 @@ export default function App() {
                     <div className="docs-content">
                         <DocsPage />
                     </div>
+                ) : activePage === 'mesh' ? (
+                    <MeshGradientPage />
                 ) : (
                     <div className="reverse-content" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
                         <header className="header" style={{ paddingLeft: '32px' }}>
