@@ -84,9 +84,9 @@ function renderMesh(
 
     for (let r = 0; r < rows - 1; r++) {
         for (let c = 0; c < cols - 1; c++) {
-            const p00 = grid[r][c],     p01 = grid[r][c + 1];
+            const p00 = grid[r][c], p01 = grid[r][c + 1];
             const p10 = grid[r + 1][c], p11 = grid[r + 1][c + 1];
-            const c00 = colors[r][c],     c01 = colors[r][c + 1];
+            const c00 = colors[r][c], c01 = colors[r][c + 1];
             const c10 = colors[r + 1][c], c11 = colors[r + 1][c + 1];
 
             const edgeLen = Math.max(
@@ -99,7 +99,7 @@ function renderMesh(
             const inv = 1 / STEPS;
 
             for (let iu = 0; iu <= STEPS; iu++) {
-                const u  = iu * inv;
+                const u = iu * inv;
                 const u1 = 1 - u;
 
                 const topX = u1 * p00.x + u * p01.x;
@@ -128,7 +128,7 @@ function renderMesh(
                     const iy = (py * H + 0.5) | 0;
                     if (ix >= 0 && ix < W && iy >= 0 && iy < H) {
                         const idx = (iy * W + ix) << 2;
-                        data[idx]     = (pr + 0.5) | 0;
+                        data[idx] = (pr + 0.5) | 0;
                         data[idx + 1] = (pg + 0.5) | 0;
                         data[idx + 2] = (pb + 0.5) | 0;
                     }
@@ -166,7 +166,7 @@ function renderDots(ctx: CanvasRenderingContext2D, W: number, H: number, grid: M
             const lu = Math.min(1, (gu * (cols - 1)) - c);
             const lv = Math.min(1, (gv * (rows - 1)) - r);
 
-            const p00 = grid[r][c],     p01 = grid[r][c + 1];
+            const p00 = grid[r][c], p01 = grid[r][c + 1];
             const p10 = grid[r + 1][c], p11 = grid[r + 1][c + 1];
 
             const sx = blerp(lu, lv, p00.x, p01.x, p10.x, p11.x) * W;
@@ -194,18 +194,18 @@ const MeshGradientPage: React.FC = () => {
     const [selectedPoint, setSelectedPoint] = useState<[number, number] | null>([0, 0]);
     const [dragging, setDragging] = useState<[number, number] | null>(null);
 
-    const displayRef   = useRef<HTMLCanvasElement | null>(null);
+    const displayRef = useRef<HTMLCanvasElement | null>(null);
     const containerRef = useRef<HTMLDivElement | null>(null);
     const [canvasSize, setCanvasSize] = useState({ w: 600, h: 480 });
 
     // Refs for direct canvas access during drag (no React re-render overhead)
-    const gridRef       = useRef<MeshGrid>(grid);
-    const draggingRef   = useRef<[number, number] | null>(null);
+    const gridRef = useRef<MeshGrid>(grid);
+    const draggingRef = useRef<[number, number] | null>(null);
     const showPointsRef = useRef(showPoints);
-    const constrainRef  = useRef(constrainEdge);
-    gridRef.current      = grid;
+    const constrainRef = useRef(constrainEdge);
+    gridRef.current = grid;
     showPointsRef.current = showPoints;
-    constrainRef.current  = constrainEdge;
+    constrainRef.current = constrainEdge;
 
     // ── Draw canvas at full resolution ────────────────────────────────────────
     const renderCanvas = useCallback((g: MeshGrid, sp: boolean) => {
@@ -240,8 +240,8 @@ const MeshGradientPage: React.FC = () => {
         const saturation = 65 + Math.random() * 20;
         const lightness = 45 + Math.random() * 15;
 
-        setGrid(prev => 
-            prev.map(row => 
+        setGrid(prev =>
+            prev.map(row =>
                 row.map(pt => ({
                     ...pt,
                     color: hslToHex(
@@ -358,7 +358,7 @@ const MeshGradientPage: React.FC = () => {
             `${c} ${Math.round(i / Math.max(paletteColors.length - 1, 1) * 100)}%`
         );
         const css = `background: radial-gradient(ellipse at top left, ${stops.join(', ')});`;
-        navigator.clipboard.writeText(css).catch(() => {});
+        navigator.clipboard.writeText(css).catch(() => { });
     }, [paletteColors]);
 
     // ── Point helpers ─────────────────────────────────────────────────────────
