@@ -2102,19 +2102,146 @@ h6 {
   flex-direction: column;
   position: relative;
   min-width: 0;
+  min-height: 0; /* allow the card to shrink instead of clipping at the bottom */
 }
 
 .mesh-canvas-card {
   flex: 1;
+  min-height: 0; /* same: lets the card fit its container, no bottom cut */
   position: relative;
   background: var(--md-sys-color-surface-container-low);
   border-radius: 28px;
   border: 1px solid var(--md-sys-color-outline-variant);
   display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 32px 40px 40px; /* Space for handles to overflow */
+  box-shadow: var(--md-sys-elevation-1);
+}
+
+/* Stage below the switcher that holds (and is measured for) the device box. */
+.mesh-device-stage {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
   align-items: center;
   justify-content: center;
-  padding: 40px; /* Space for handles to overflow */
-  box-shadow: var(--md-sys-elevation-1);
+}
+
+/* ── Device switcher (Phone / Tablet) — Material 3 segmented button ── */
+.mesh-device-switch {
+  align-self: center;
+  flex-shrink: 0;
+  display: inline-flex;
+  margin-bottom: 24px;
+  border: 1px solid var(--md-sys-color-outline);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.mesh-device-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 22px;
+  border: none;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--md-sys-color-on-surface);
+  transition: background 0.2s, color 0.2s;
+}
+
+/* Connected segments share a divider, like M3 SegmentedButton. */
+.mesh-device-tab + .mesh-device-tab {
+  border-left: 1px solid var(--md-sys-color-outline);
+}
+
+.mesh-device-tab:hover {
+  background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+}
+
+.mesh-device-tab.active {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+/* ── Material 3 switch (used for the Points toggles) ── */
+.mesh-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--md-sys-color-on-surface);
+}
+
+.mesh-switch {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: 52px;
+  height: 32px;
+  margin: 0;
+  border-radius: 16px;
+  border: 2px solid var(--md-sys-color-outline);
+  background: var(--md-sys-color-surface-container-highest);
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.mesh-switch::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 6px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--md-sys-color-outline);
+  transform: translateY(-50%);
+  transition: left 0.2s ease, width 0.2s ease, height 0.2s ease, background 0.2s ease;
+}
+
+.mesh-switch:checked {
+  background: var(--md-sys-color-primary);
+  border-color: var(--md-sys-color-primary);
+}
+
+.mesh-switch:checked::before {
+  left: 22px;
+  width: 24px;
+  height: 24px;
+  background: var(--md-sys-color-on-primary);
+}
+
+.mesh-switch:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+/* ── Device frame — bezel around the mesh, sized in JS to keep aspect ratio ── */
+.mesh-device {
+  position: relative;
+  box-sizing: border-box;
+  background: #0b0b0d;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  transition: width 0.35s cubic-bezier(0.2, 0.7, 0.3, 1), height 0.35s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.mesh-device--phone {
+  border: 12px solid #0b0b0d;
+  border-radius: 46px;
+}
+
+.mesh-device--tablet {
+  border: 14px solid #0b0b0d;
+  border-radius: 26px;
 }
 
 .mesh-canvas-viewport {
@@ -2123,9 +2250,11 @@ h6 {
   height: 100%;
   border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
   background: #000;
 }
+
+.mesh-device--phone .mesh-canvas-viewport { border-radius: 34px; }
+.mesh-device--tablet .mesh-canvas-viewport { border-radius: 12px; }
 
 .mesh-canvas {
   display: block;
@@ -2142,10 +2271,10 @@ h6 {
   background-size: 20px 20px;
 }
 
-/* SVG handle layer */
+/* SVG handle layer — overlays the device's inner viewport. */
 .mesh-handles-svg {
   position: absolute;
-  inset: 40px; /* Match mesh-canvas-card padding */
+  inset: 0; /* relative to the device's inner (padding) box = the viewport */
   pointer-events: none;
   overflow: visible;
   z-index: 10;
@@ -2446,4 +2575,86 @@ h6 {
 .mesh-action-btn--primary:hover {
   filter: brightness(1.1);
   background: var(--md-sys-color-primary);
+}
+
+/* ─── Copy-code popup ──────────────────────────────────────────────────────── */
+.mesh-copy-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--md-sys-color-scrim, rgba(0, 0, 0, 0.5));
+  background: color-mix(in srgb, var(--md-sys-color-scrim, #000) 55%, transparent);
+  animation: mesh-copy-fade 0.18s ease;
+}
+
+.mesh-copy-modal {
+  width: min(720px, 100%);
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--md-sys-color-surface-container-high, var(--surface-container-high));
+  color: var(--md-sys-color-on-surface, var(--text-primary));
+  border: 1px solid var(--md-sys-color-outline-variant, var(--border));
+  border-radius: 28px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.32);
+  overflow: hidden;
+  animation: mesh-copy-pop 0.2s cubic-bezier(0.2, 0.7, 0.3, 1.2);
+}
+
+.mesh-copy-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant, var(--border));
+}
+
+.mesh-copy-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.mesh-copy-subtitle {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--md-sys-color-on-surface-variant, var(--text-secondary));
+}
+
+.mesh-copy-subtitle code {
+  font-size: 12px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--md-sys-color-surface-container-highest, var(--surface-container-highest));
+}
+
+.mesh-copy-body {
+  padding: 16px 24px 24px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.mesh-copy-section-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--md-sys-color-primary, var(--accent));
+}
+
+@keyframes mesh-copy-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes mesh-copy-pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }

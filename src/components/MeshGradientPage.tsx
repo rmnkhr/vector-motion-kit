@@ -1,25 +1,9 @@
 import React, { useRef, useEffect, useState, useCallback, useMemo } from 'react';
-
-// ─── Types ────────────────────────────────────────────────────────────────────
-
-interface MeshPoint {
-    x: number; // 0–1 normalized
-    y: number; // 0–1 normalized
-    color: string;
-}
-type MeshGrid = MeshPoint[][];
+import { init as initGL, render as renderGL, dispose as disposeGL, type GLContext } from './meshGradientGL';
+import { generateMeshColors, type MeshPoint, type MeshGrid } from './meshGradientMath';
+import MeshCopyModal from './MeshCopyModal';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
-
-function hexToRgb(hex: string): [number, number, number] {
-    const h = hex.replace('#', '');
-    const n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16);
-    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
-
-function rgbToHex(r: number, g: number, b: number): string {
-    return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
-}
 
 function hslToHex(h: number, s: number, l: number): string {
     l /= 100;
@@ -32,16 +16,9 @@ function hslToHex(h: number, s: number, l: number): string {
     return `#${f(0)}${f(8)}${f(4)}`;
 }
 
-function blerp(u: number, v: number, a: number, b: number, c: number, d: number): number {
-    return (1 - v) * ((1 - u) * a + u * b) + v * ((1 - u) * c + u * d);
-}
-
 function buildDefaultGrid(rows: number, cols: number): MeshGrid {
-    const palette = [
-        '#E040FB', '#9C27B0', '#7C4DFF', '#536DFE',
-        '#B388FF', '#7986CB', '#64B5F6', '#448AFF',
-        '#80DEEA', '#4DD0E1', '#40C4FF', '#29B6F6',
-    ];
+    // Cohesive harmony palette, generated like the Android app's generateMeshColors.
+    const colors = generateMeshColors(rows * cols);
     const grid: MeshGrid = [];
     for (let r = 0; r < rows; r++) {
         const row: MeshPoint[] = [];
@@ -49,7 +26,7 @@ function buildDefaultGrid(rows: number, cols: number): MeshGrid {
             row.push({
                 x: c / (cols - 1),
                 y: r / (rows - 1),
-                color: palette[(r * cols + c) % palette.length],
+                color: colors[r * cols + c],
             });
         }
         grid.push(row);
@@ -57,128 +34,34 @@ function buildDefaultGrid(rows: number, cols: number): MeshGrid {
     return grid;
 }
 
-// ─── Renderer ────────────────────────────────────────────────────────────────
-//
-// Forward UV sampling: sweep (u,v) space and paint pixels directly.
-// Adaptive step count = 2.5 × longest edge in canvas-pixels → no gaps.
-// Inner loop uses only additions (no per-pixel multiplications).
-// showDots: draw a UV-deformed dot grid on top of the gradient.
+// Default mesh, taken verbatim from the Android app (the SwiftUI 4×4 example).
+// Row-major; Apple system colors. Shown on load and restored by "Reset".
+const EXAMPLE_COLS = 4;
+const EXAMPLE_ROWS = 4;
+const EXAMPLE_POINTS: [number, number][] = [
+    [0.0, 0.0], [0.3, 0.0], [0.7, 0.0], [1.0, 0.0],
+    [0.0, 0.3], [0.2, 0.4], [0.7, 0.2], [1.0, 0.3],
+    [0.0, 0.7], [0.3, 0.8], [0.7, 0.6], [1.0, 0.7],
+    [0.0, 1.0], [0.3, 1.0], [0.7, 1.0], [1.0, 1.0],
+];
+const EXAMPLE_COLORS: string[] = [
+    '#AF52DE', '#5856D6', '#AF52DE', '#FFCC00', // purple, indigo, purple, yellow
+    '#FF2D55', '#AF52DE', '#FF2D55', '#FFCC00', // pink, purple, pink, yellow
+    '#FF9500', '#FF2D55', '#FFCC00', '#FF9500', // orange, pink, yellow, orange
+    '#FFCC00', '#FF9500', '#FF2D55', '#AF52DE', // yellow, orange, pink, purple
+];
 
-function renderMesh(
-    ctx: CanvasRenderingContext2D,
-    W: number,
-    H: number,
-    grid: MeshGrid,
-): void {
-    const rows = grid.length;
-    const cols = grid[0].length;
-    const colors: [number, number, number][][] = grid.map(row => row.map(p => hexToRgb(p.color)));
-
-    const imgData = ctx.createImageData(W, H);
-    const data = imgData.data;
-
-    // Pre-fill alpha
-    for (let i = 3; i < data.length; i += 4) data[i] = 255;
-
-    // ── Gradient pass ──────────────────────────────────────────────────────
-
-    for (let r = 0; r < rows - 1; r++) {
-        for (let c = 0; c < cols - 1; c++) {
-            const p00 = grid[r][c], p01 = grid[r][c + 1];
-            const p10 = grid[r + 1][c], p11 = grid[r + 1][c + 1];
-            const c00 = colors[r][c], c01 = colors[r][c + 1];
-            const c10 = colors[r + 1][c], c11 = colors[r + 1][c + 1];
-
-            const edgeLen = Math.max(
-                Math.hypot((p01.x - p00.x) * W, (p01.y - p00.y) * H),
-                Math.hypot((p11.x - p10.x) * W, (p11.y - p10.y) * H),
-                Math.hypot((p10.x - p00.x) * W, (p10.y - p00.y) * H),
-                Math.hypot((p11.x - p01.x) * W, (p11.y - p01.y) * H),
-            );
-            const STEPS = Math.max(4, Math.ceil(edgeLen * 2.5));
-            const inv = 1 / STEPS;
-
-            for (let iu = 0; iu <= STEPS; iu++) {
-                const u = iu * inv;
-                const u1 = 1 - u;
-
-                const topX = u1 * p00.x + u * p01.x;
-                const topY = u1 * p00.y + u * p01.y;
-                const topR = u1 * c00[0] + u * c01[0];
-                const topG = u1 * c00[1] + u * c01[1];
-                const topB = u1 * c00[2] + u * c01[2];
-
-                const botX = u1 * p10.x + u * p11.x;
-                const botY = u1 * p10.y + u * p11.y;
-                const botR = u1 * c10[0] + u * c11[0];
-                const botG = u1 * c10[1] + u * c11[1];
-                const botB = u1 * c10[2] + u * c11[2];
-
-                const dxdv = (botX - topX) * inv;
-                const dydv = (botY - topY) * inv;
-                const drdv = (botR - topR) * inv;
-                const dgdv = (botG - topG) * inv;
-                const dbdv = (botB - topB) * inv;
-
-                let px = topX, py = topY;
-                let pr = topR, pg = topG, pb = topB;
-
-                for (let iv = 0; iv <= STEPS; iv++) {
-                    const ix = (px * W + 0.5) | 0;
-                    const iy = (py * H + 0.5) | 0;
-                    if (ix >= 0 && ix < W && iy >= 0 && iy < H) {
-                        const idx = (iy * W + ix) << 2;
-                        data[idx] = (pr + 0.5) | 0;
-                        data[idx + 1] = (pg + 0.5) | 0;
-                        data[idx + 2] = (pb + 0.5) | 0;
-                    }
-                    px += dxdv; py += dydv;
-                    pr += drdv; pg += dgdv; pb += dbdv;
-                }
-            }
+function buildExampleGrid(): MeshGrid {
+    const grid: MeshGrid = [];
+    for (let r = 0; r < EXAMPLE_ROWS; r++) {
+        const row: MeshPoint[] = [];
+        for (let c = 0; c < EXAMPLE_COLS; c++) {
+            const i = r * EXAMPLE_COLS + c;
+            row.push({ x: EXAMPLE_POINTS[i][0], y: EXAMPLE_POINTS[i][1], color: EXAMPLE_COLORS[i] });
         }
+        grid.push(row);
     }
-
-    ctx.putImageData(imgData, 0, 0);
-}
-
-// ── Dot grid rendered as proper anti-aliased circles via ctx.arc() ──────────
-// Dots live in UV space so they deform with the mesh automatically.
-
-function renderDots(ctx: CanvasRenderingContext2D, W: number, H: number, grid: MeshGrid): void {
-    const rows = grid.length;
-    const cols = grid[0].length;
-    const DOT_COLS = 13 * (cols - 1);
-    const DOT_ROWS = 13 * (rows - 1);
-    const PI2 = Math.PI * 2;
-
-    ctx.save();
-    ctx.fillStyle = 'rgba(255,255,255,0.30)';
-    ctx.beginPath();
-
-    for (let di = 0; di <= DOT_COLS; di++) {
-        for (let dj = 0; dj <= DOT_ROWS; dj++) {
-            const gu = di / DOT_COLS;
-            const gv = dj / DOT_ROWS;
-
-            const r = Math.min(Math.floor(gv * (rows - 1)), rows - 2);
-            const c = Math.min(Math.floor(gu * (cols - 1)), cols - 2);
-            const lu = Math.min(1, (gu * (cols - 1)) - c);
-            const lv = Math.min(1, (gv * (rows - 1)) - r);
-
-            const p00 = grid[r][c], p01 = grid[r][c + 1];
-            const p10 = grid[r + 1][c], p11 = grid[r + 1][c + 1];
-
-            const sx = blerp(lu, lv, p00.x, p01.x, p10.x, p11.x) * W;
-            const sy = blerp(lu, lv, p00.y, p01.y, p10.y, p11.y) * H;
-
-            ctx.moveTo(sx + 1.5, sy);
-            ctx.arc(sx, sy, 1.5, 0, PI2);
-        }
-    }
-
-    ctx.fill();
-    ctx.restore();
+    return grid;
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -186,34 +69,67 @@ function renderDots(ctx: CanvasRenderingContext2D, W: number, H: number, grid: M
 const HANDLE_R = 10;
 
 const MeshGradientPage: React.FC = () => {
-    const [rows, setRows] = useState(3);
-    const [cols, setCols] = useState(4);
-    const [grid, setGrid] = useState<MeshGrid>(() => buildDefaultGrid(3, 4));
+    const [rows, setRows] = useState(EXAMPLE_ROWS);
+    const [cols, setCols] = useState(EXAMPLE_COLS);
+    const [grid, setGrid] = useState<MeshGrid>(() => buildExampleGrid());
     const [showPoints, setShowPoints] = useState(true);
+    const [showHandles, setShowHandles] = useState(true);
     const [constrainEdge, setConstrainEdge] = useState(true);
     const [selectedPoint, setSelectedPoint] = useState<[number, number] | null>([0, 0]);
     const [dragging, setDragging] = useState<[number, number] | null>(null);
+    const [showCopy, setShowCopy] = useState(false);
+    const [device, setDevice] = useState<'phone' | 'tablet'>('phone');
 
     const displayRef = useRef<HTMLCanvasElement | null>(null);
     const containerRef = useRef<HTMLDivElement | null>(null);
+    const cardRef = useRef<HTMLDivElement | null>(null);
+    const glRef = useRef<GLContext | null>(null);
     const [canvasSize, setCanvasSize] = useState({ w: 600, h: 480 });
+    // Available space inside the card (content box, excludes the 40px padding).
+    const [cardSize, setCardSize] = useState({ w: 600, h: 480 });
+
+    // Device-shaped viewport: fit a phone (9:19.5) or tablet (3:4) box into the
+    // available card space, centered ("contain"). The canvas + handles then size
+    // themselves to this via the existing ResizeObserver on the viewport.
+    const deviceSize = useMemo(() => {
+        const ar = device === 'phone' ? 9 / 19.5 : 3 / 4; // width / height
+        const { w, h } = cardSize;
+        if (w <= 0 || h <= 0) return { w: 0, h: 0 };
+        return w / h > ar
+            ? { w: Math.round(h * ar), h }   // height-bound
+            : { w, h: Math.round(w / ar) };  // width-bound
+    }, [device, cardSize]);
 
     // Refs for direct canvas access during drag (no React re-render overhead)
     const gridRef = useRef<MeshGrid>(grid);
     const draggingRef = useRef<[number, number] | null>(null);
     const showPointsRef = useRef(showPoints);
     const constrainRef = useRef(constrainEdge);
+    const animatingRef = useRef(false);
+    const rafRef = useRef<number | null>(null);
     gridRef.current = grid;
     showPointsRef.current = showPoints;
     constrainRef.current = constrainEdge;
 
-    // ── Draw canvas at full resolution ────────────────────────────────────────
+    // ── Draw canvas via the WebGL mesh renderer ───────────────────────────────
     const renderCanvas = useCallback((g: MeshGrid, sp: boolean) => {
-        const disp = displayRef.current;
-        if (!disp) return;
-        const ctx = disp.getContext('2d')!;
-        renderMesh(ctx, disp.width, disp.height, g);
-        if (sp) renderDots(ctx, disp.width, disp.height, g);
+        const ctx = glRef.current;
+        if (!ctx) return;
+        renderGL(ctx, g, sp, window.devicePixelRatio || 1);
+    }, []);
+
+    // Initialize WebGL once for the (stable) canvas element; dispose on unmount.
+    useEffect(() => {
+        const canvas = displayRef.current;
+        if (!canvas) return;
+        glRef.current = initGL(canvas);
+        // Paint immediately in case the size was already measured before init.
+        renderCanvas(gridRef.current, showPointsRef.current);
+        return () => {
+            if (glRef.current) disposeGL(glRef.current);
+            glRef.current = null;
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     useEffect(() => {
@@ -227,6 +143,31 @@ const MeshGradientPage: React.FC = () => {
         return () => obs.disconnect();
     }, []);
 
+    // Measure the card's available space so we can fit the device box into it.
+    useEffect(() => {
+        const el = cardRef.current;
+        if (!el) return;
+        const obs = new ResizeObserver(entries => {
+            const { width, height } = entries[0].contentRect;
+            setCardSize({ w: Math.floor(width), h: Math.floor(height) });
+        });
+        obs.observe(el);
+        return () => obs.disconnect();
+    }, []);
+
+    // Size the WebGL backing store to the CSS size × device-pixel-ratio so the
+    // gradient stays crisp on HiDPI. toNorm and the SVG overlay use CSS pixels,
+    // so they are unaffected by the backing-store resolution.
+    useEffect(() => {
+        const canvas = displayRef.current;
+        if (!canvas) return;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(canvasSize.w * dpr);
+        canvas.height = Math.round(canvasSize.h * dpr);
+        // Resizing the canvas clears its buffer — repaint immediately.
+        renderCanvas(gridRef.current, showPointsRef.current);
+    }, [canvasSize, renderCanvas]);
+
     const changeGrid = useCallback((newRows: number, newCols: number) => {
         setRows(newRows);
         setCols(newCols);
@@ -234,25 +175,88 @@ const MeshGradientPage: React.FC = () => {
         setSelectedPoint([0, 0]);
     }, []);
 
-    const shuffleColors = useCallback(() => {
-        const baseHue = Math.random() * 360;
-        const hueRange = 60 + Math.random() * 180;
-        const saturation = 65 + Math.random() * 20;
-        const lightness = 45 + Math.random() * 15;
-
-        setGrid(prev =>
-            prev.map(row =>
-                row.map(pt => ({
-                    ...pt,
-                    color: hslToHex(
-                        (baseHue + Math.random() * hueRange) % 360,
-                        saturation + (Math.random() * 10 - 5),
-                        lightness + (Math.random() * 10 - 5)
-                    )
-                }))
-            )
-        );
+    // Restore the Android example (positions + colors + 4×4 grid), like the
+    // Android app's Reset button.
+    const loadExample = useCallback(() => {
+        setRows(EXAMPLE_ROWS);
+        setCols(EXAMPLE_COLS);
+        setGrid(buildExampleGrid());
+        setSelectedPoint([0, 0]);
     }, []);
+
+    // Cohesive harmony-based palette, ported from the Android app: one random
+    // base hue + scheme, then a color per vertex sampled from that small palette.
+    const shuffleColors = useCallback(() => {
+        setGrid(prev => {
+            const count = prev.length * prev[0].length;
+            const colors = generateMeshColors(count);
+            return prev.map((row, r) =>
+                row.map((pt, c) => ({ ...pt, color: colors[r * prev[0].length + c] }))
+            );
+        });
+    }, []);
+
+    // ── Whole-mesh "wobble" animation (ported from the Android Animate button) ──
+    // Every point eases out to a small random offset, then springs back to where
+    // it started. Corners stay pinned and edge points only move along their edge,
+    // so the gradient keeps filling the card while the interior ripples. Frames
+    // bypass React (gridRef + direct canvas paint) for smoothness.
+    const animateMesh = useCallback(() => {
+        if (animatingRef.current) return;
+        const base = gridRef.current.map(row => row.map(p => ({ ...p })));
+        const rows = base.length, cols = base[0].length;
+        const WOBBLE = 0.07;
+        const targets = base.map((row, r) =>
+            row.map((p, c) => {
+                const canX = c !== 0 && c !== cols - 1;
+                const canY = r !== 0 && r !== rows - 1;
+                const angle = Math.random() * Math.PI * 2;
+                const mag = WOBBLE * (0.6 + Math.random() * 0.4);
+                return { x: p.x + (canX ? Math.cos(angle) * mag : 0), y: p.y + (canY ? Math.sin(angle) * mag : 0) };
+            })
+        );
+
+        const DUR_OUT = 320, DUR_BACK = 520;
+        const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+        // easeOutBack — overshoots slightly past 1 for a gentle bounce.
+        const c1 = 1.70158, c3 = c1 + 1;
+        const easeOutBack = (t: number) => 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+
+        animatingRef.current = true;
+        const start = performance.now();
+        const tick = (now: number) => {
+            const elapsed = now - start;
+            let frac: number;
+            if (elapsed <= DUR_OUT) frac = easeInOut(elapsed / DUR_OUT);
+            else if (elapsed <= DUR_OUT + DUR_BACK) frac = 1 - easeOutBack((elapsed - DUR_OUT) / DUR_BACK);
+            else frac = 0;
+
+            const g = base.map((row, r) =>
+                row.map((p, c) => ({
+                    ...p,
+                    x: p.x + (targets[r][c].x - p.x) * frac,
+                    y: p.y + (targets[r][c].y - p.y) * frac,
+                }))
+            );
+            gridRef.current = g;
+            renderCanvas(g, showPointsRef.current);
+            setGrid(g);
+
+            if (elapsed < DUR_OUT + DUR_BACK) {
+                rafRef.current = requestAnimationFrame(tick);
+            } else {
+                gridRef.current = base;
+                renderCanvas(base, showPointsRef.current);
+                setGrid(base);
+                animatingRef.current = false;
+                rafRef.current = null;
+            }
+        };
+        rafRef.current = requestAnimationFrame(tick);
+    }, [renderCanvas]);
+
+    // Cancel any in-flight animation on unmount.
+    useEffect(() => () => { if (rafRef.current != null) cancelAnimationFrame(rafRef.current); }, []);
 
     // Re-render whenever grid/size/showPoints change (idle state).
     // Skip when dragging — canvas is already painted directly in handleMouseMove.
@@ -353,13 +357,9 @@ const MeshGradientPage: React.FC = () => {
         a.click();
     }, []);
 
-    const handleCopyCss = useCallback(() => {
-        const stops = paletteColors.map((c, i) =>
-            `${c} ${Math.round(i / Math.max(paletteColors.length - 1, 1) * 100)}%`
-        );
-        const css = `background: radial-gradient(ellipse at top left, ${stops.join(', ')});`;
-        navigator.clipboard.writeText(css).catch(() => { });
-    }, [paletteColors]);
+    // Open the copy popup, which shows the real Compose MeshGradientPainter code
+    // split into separate sections (imports / painter / mesh box).
+    const handleCopyModifier = useCallback(() => setShowCopy(true), []);
 
     // ── Point helpers ─────────────────────────────────────────────────────────
 
@@ -371,23 +371,51 @@ const MeshGradientPage: React.FC = () => {
             {/* Canvas area */}
             <div className="mesh-canvas-area">
                 <div className="mesh-canvas-card">
-                    <div className="mesh-canvas-viewport" ref={containerRef}>
-                        <canvas
-                            ref={displayRef}
-                            className="mesh-canvas"
-                            width={canvasSize.w}
-                            height={canvasSize.h}
-                        />
+                    {/* Device switcher lives inside the box, above the mesh device. */}
+                    <div className="mesh-device-switch" role="tablist">
+                        <button
+                            className={`mesh-device-tab${device === 'phone' ? ' active' : ''}`}
+                            onClick={() => setDevice('phone')}
+                            role="tab"
+                            aria-selected={device === 'phone'}
+                        >
+                            <span className="material-symbols-rounded" style={{ fontSize: 18 }}>smartphone</span>
+                            Phone
+                        </button>
+                        <button
+                            className={`mesh-device-tab${device === 'tablet' ? ' active' : ''}`}
+                            onClick={() => setDevice('tablet')}
+                            role="tab"
+                            aria-selected={device === 'tablet'}
+                        >
+                            <span className="material-symbols-rounded" style={{ fontSize: 18 }}>tablet</span>
+                            Tablet
+                        </button>
                     </div>
 
-                    {/* SVG handle + mesh-line overlay */}
-                    {showPoints && (
-                        <svg
-                            className="mesh-handles-svg"
-                            width={canvasSize.w}
-                            height={canvasSize.h}
-                            style={{ cursor: dragging ? 'grabbing' : 'default' }}
+                    {/* Stage holds (and is measured for) the device box below the switcher. */}
+                    <div className="mesh-device-stage" ref={cardRef}>
+                        <div
+                            className={`mesh-device mesh-device--${device}`}
+                            style={{ width: deviceSize.w, height: deviceSize.h }}
                         >
+                        <div className="mesh-canvas-viewport" ref={containerRef}>
+                            {/* Backing-store size is set to CSS size × DPR via ref. */}
+                            <canvas
+                                ref={displayRef}
+                                className="mesh-canvas"
+                            />
+                        </div>
+
+                        {/* Draggable point handles — toggled by "Show handles".
+                            Independent of the "Show points" dot overlay. */}
+                        {showHandles && (
+                            <svg
+                                className="mesh-handles-svg"
+                                width={canvasSize.w}
+                                height={canvasSize.h}
+                                style={{ cursor: dragging ? 'grabbing' : 'default' }}
+                            >
                             {grid.map((row, r) => row.map((pt, c) => {
                                 const { x, y } = ptPx(pt);
                                 const isSel = sel && sel[0] === r && sel[1] === c;
@@ -408,7 +436,9 @@ const MeshGradientPage: React.FC = () => {
                                 );
                             }))}
                         </svg>
-                    )}
+                        )}
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -442,8 +472,8 @@ const MeshGradientPage: React.FC = () => {
                         <div className="mesh-section-header">
                             <span className="mesh-section-title">Points</span>
                             <div style={{ display: 'flex', gap: 6 }}>
-                                <button className="mesh-icon-btn" title="Reset grid" onClick={() => changeGrid(rows, cols)}>
-                                    <span className="material-symbols-rounded" style={{ fontSize: 18 }}>refresh</span>
+                                <button className="mesh-icon-btn" title="Animate mesh" onClick={animateMesh}>
+                                    <span className="material-symbols-rounded" style={{ fontSize: 18 }}>auto_awesome</span>
                                 </button>
                                 <button className="mesh-icon-btn" title="Reset positions" onClick={() => {
                                     setGrid(prev => prev.map((row, r) =>
@@ -451,6 +481,9 @@ const MeshGradientPage: React.FC = () => {
                                     ));
                                 }}>
                                     <span className="material-symbols-rounded" style={{ fontSize: 18 }}>grid_on</span>
+                                </button>
+                                <button className="mesh-icon-btn" title="Reset to default layout" onClick={loadExample}>
+                                    <span className="material-symbols-rounded" style={{ fontSize: 18 }}>restart_alt</span>
                                 </button>
                             </div>
                         </div>
@@ -466,13 +499,20 @@ const MeshGradientPage: React.FC = () => {
                                     onChange={e => changeGrid(rows, Math.max(2, Math.min(8, +e.target.value)))} />
                             </label>
                         </div>
-                        <label className="mesh-checkbox">
-                            <input type="checkbox" checked={showPoints} onChange={e => setShowPoints(e.target.checked)} />
-                            <span>Show points</span>
+                        <label className="mesh-switch-row">
+                            <span>Show handles</span>
+                            <input type="checkbox" className="mesh-switch" role="switch"
+                                checked={showHandles} onChange={e => setShowHandles(e.target.checked)} />
                         </label>
-                        <label className="mesh-checkbox">
-                            <input type="checkbox" checked={constrainEdge} onChange={e => setConstrainEdge(e.target.checked)} />
+                        <label className="mesh-switch-row">
+                            <span>Show points</span>
+                            <input type="checkbox" className="mesh-switch" role="switch"
+                                checked={showPoints} onChange={e => setShowPoints(e.target.checked)} />
+                        </label>
+                        <label className="mesh-switch-row">
                             <span>Constrain edge points</span>
+                            <input type="checkbox" className="mesh-switch" role="switch"
+                                checked={constrainEdge} onChange={e => setConstrainEdge(e.target.checked)} />
                         </label>
                     </section>
 
@@ -502,7 +542,7 @@ const MeshGradientPage: React.FC = () => {
                                                     value={Math.round(pt.x * 100) / 100}
                                                     onChange={e => {
                                                         const v = Math.max(0, Math.min(1, +e.target.value));
-                                                        setGrid(prev => { const n = prev.map(r => r.map(p => ({ ...p }))); n[r][c].x = v; return n; });
+                                                        setGrid(prev => { const n = prev.map(row => row.map(p => ({ ...p }))); n[r][c].x = v; return n; });
                                                     }}
                                                     onClick={e => e.stopPropagation()} />
                                             </div>
@@ -512,7 +552,7 @@ const MeshGradientPage: React.FC = () => {
                                                     value={Math.round(pt.y * 100) / 100}
                                                     onChange={e => {
                                                         const v = Math.max(0, Math.min(1, +e.target.value));
-                                                        setGrid(prev => { const n = prev.map(r => r.map(p => ({ ...p }))); n[r][c].y = v; return n; });
+                                                        setGrid(prev => { const n = prev.map(row => row.map(p => ({ ...p }))); n[r][c].y = v; return n; });
                                                     }}
                                                     onClick={e => e.stopPropagation()} />
                                             </div>
@@ -525,9 +565,9 @@ const MeshGradientPage: React.FC = () => {
                 </div>
 
                 <div className="mesh-actions">
-                    <button className="mesh-action-btn" onClick={handleCopyCss}>
+                    <button className="mesh-action-btn" onClick={handleCopyModifier}>
                         <span className="material-symbols-rounded" style={{ fontSize: 16 }}>content_copy</span>
-                        Copy CSS
+                        Copy code
                     </button>
                     <button className="mesh-action-btn mesh-action-btn--primary" onClick={handleExport}>
                         <span className="material-symbols-rounded" style={{ fontSize: 16 }}>download</span>
@@ -535,6 +575,8 @@ const MeshGradientPage: React.FC = () => {
                     </button>
                 </div>
             </div>
+
+            {showCopy && <MeshCopyModal grid={grid} onClose={() => setShowCopy(false)} />}
         </div>
     );
 };
