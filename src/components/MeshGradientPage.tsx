@@ -79,6 +79,7 @@ const MeshGradientPage: React.FC = () => {
     const [dragging, setDragging] = useState<[number, number] | null>(null);
     const [showCopy, setShowCopy] = useState(false);
     const [device, setDevice] = useState<'phone' | 'tablet'>('phone');
+    const [sheetOpen, setSheetOpen] = useState(false); // mobile parameters bottom sheet
 
     const displayRef = useRef<HTMLCanvasElement | null>(null);
     const containerRef = useRef<HTMLDivElement | null>(null);
@@ -280,19 +281,29 @@ const MeshGradientPage: React.FC = () => {
         };
     }, []);
 
-    const handleMouseDown = useCallback((e: React.MouseEvent, r: number, c: number) => {
-        e.preventDefault();
-        e.stopPropagation();
+    const startDrag = useCallback((r: number, c: number) => {
         setSelectedPoint([r, c]);
         setDragging([r, c]);
         draggingRef.current = [r, c];
     }, []);
 
-    const handleMouseMove = useCallback((e: MouseEvent) => {
+    const handleMouseDown = useCallback((e: React.MouseEvent, r: number, c: number) => {
+        e.preventDefault();
+        e.stopPropagation();
+        startDrag(r, c);
+    }, [startDrag]);
+
+    const handleTouchStart = useCallback((e: React.TouchEvent, r: number, c: number) => {
+        e.stopPropagation();
+        startDrag(r, c);
+    }, [startDrag]);
+
+    // Shared move logic for both pointer types.
+    const applyMove = useCallback((clientX: number, clientY: number) => {
         const dr = draggingRef.current;
         if (!dr) return;
         const [r, c] = dr;
-        const { nx, ny } = toNorm(e.clientX, e.clientY);
+        const { nx, ny } = toNorm(clientX, clientY);
 
         // Mutate gridRef directly for the canvas render
         const prev = gridRef.current;
@@ -306,11 +317,19 @@ const MeshGradientPage: React.FC = () => {
 
         // Paint canvas at full quality immediately (bypasses React)
         renderCanvas(next, showPointsRef.current);
-        // Also update React state so SVG handles follow the mouse
+        // Also update React state so SVG handles follow the pointer
         setGrid(next);
     }, [toNorm, renderCanvas]);
 
-    const handleMouseUp = useCallback(() => {
+    const handleMouseMove = useCallback((e: MouseEvent) => applyMove(e.clientX, e.clientY), [applyMove]);
+
+    const handleTouchMove = useCallback((e: TouchEvent) => {
+        if (e.touches.length === 0) return;
+        e.preventDefault(); // stop the page scrolling/zooming while dragging a point
+        applyMove(e.touches[0].clientX, e.touches[0].clientY);
+    }, [applyMove]);
+
+    const endDrag = useCallback(() => {
         draggingRef.current = null;
         // Sync ref back to React state — updates handles + panel
         setGrid(gridRef.current);
@@ -320,12 +339,19 @@ const MeshGradientPage: React.FC = () => {
     useEffect(() => {
         if (!dragging) return;
         window.addEventListener('mousemove', handleMouseMove);
-        window.addEventListener('mouseup', handleMouseUp);
+        window.addEventListener('mouseup', endDrag);
+        // touchmove must be non-passive so preventDefault() can block scrolling.
+        window.addEventListener('touchmove', handleTouchMove, { passive: false });
+        window.addEventListener('touchend', endDrag);
+        window.addEventListener('touchcancel', endDrag);
         return () => {
             window.removeEventListener('mousemove', handleMouseMove);
-            window.removeEventListener('mouseup', handleMouseUp);
+            window.removeEventListener('mouseup', endDrag);
+            window.removeEventListener('touchmove', handleTouchMove);
+            window.removeEventListener('touchend', endDrag);
+            window.removeEventListener('touchcancel', endDrag);
         };
-    }, [dragging, handleMouseMove, handleMouseUp]);
+    }, [dragging, handleMouseMove, handleTouchMove, endDrag]);
 
     // ── Colors ────────────────────────────────────────────────────────────────
 
@@ -420,8 +446,11 @@ const MeshGradientPage: React.FC = () => {
                                 const { x, y } = ptPx(pt);
                                 const isSel = sel && sel[0] === r && sel[1] === c;
                                 return (
-                                    <g key={`handle-${r}-${c}`} onMouseDown={e => handleMouseDown(e, r, c)} style={{ cursor: 'grab' }}>
-                                        <circle cx={x} cy={y} r={HANDLE_R + 5} fill="transparent" />
+                                    <g key={`handle-${r}-${c}`}
+                                        onMouseDown={e => handleMouseDown(e, r, c)}
+                                        onTouchStart={e => handleTouchStart(e, r, c)}
+                                        style={{ cursor: 'grab' }}>
+                                        <circle cx={x} cy={y} r={HANDLE_R + 14} fill="transparent" />
                                         <circle
                                             cx={x} cy={y} r={HANDLE_R}
                                             fill={pt.color}
@@ -442,8 +471,32 @@ const MeshGradientPage: React.FC = () => {
                 </div>
             </div>
 
-            {/* Controls panel */}
-            <div className="mesh-controls">
+            {/* Mobile: floating actions — generate colors + open parameters sheet. */}
+            <div className="mesh-fab-row">
+                <button className="mesh-fab mesh-fab--icon" onClick={shuffleColors} aria-label="Generate colors" title="Generate colors">
+                    <span className="material-symbols-rounded" style={{ fontSize: 22 }}>auto_awesome</span>
+                </button>
+                <button className="mesh-fab mesh-fab--ext" onClick={() => setSheetOpen(true)}>
+                    <span className="material-symbols-rounded" style={{ fontSize: 20 }}>tune</span>
+                    Parameters
+                </button>
+            </div>
+
+            {/* Mobile: dim backdrop behind the sheet (shared player styling). */}
+            <div
+                className={`details-backdrop ${sheetOpen ? 'open' : ''}`}
+                onClick={() => setSheetOpen(false)}
+            />
+
+            {/* Controls panel — side panel on desktop, bottom sheet on mobile. */}
+            <div className={`mesh-controls ${sheetOpen ? 'open' : ''}`}>
+                {/* Sheet grabber + close (mobile only). */}
+                <div className="mesh-sheet-header">
+                    <span className="mesh-sheet-grabber" />
+                    <button className="mesh-sheet-close" onClick={() => setSheetOpen(false)} aria-label="Close parameters">
+                        <span className="material-symbols-rounded" style={{ fontSize: 18 }}>close</span>
+                    </button>
+                </div>
                 <div className="mesh-controls-scroll">
 
                     <section className="mesh-section">
