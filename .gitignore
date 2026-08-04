@@ -68,3 +68,14 @@ node_modules/
 # dataconnect generated files
 .dataconnect
 MashSorces.txt
+
+# macOS
+.DS_Store
+
+# TypeScript incremental build cache
+*.tsbuildinfo
+
+# Editor / local tooling
+.claude/
+.vscode/
+.idea/
