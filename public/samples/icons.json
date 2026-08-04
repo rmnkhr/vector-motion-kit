@@ -70,5 +70,13 @@
   {
     "file": "/samples/edit.shapeshifter",
     "name": "Edit"
+  },
+  {
+    "file": "/samples/queue_music.shapeshifter",
+    "name": "Queue Music"
+  },
+  {
+    "file": "/samples/graphic_eq.shapeshifter",
+    "name": "Graphic EQ"
   }
 ]
