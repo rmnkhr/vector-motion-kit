@@ -78,5 +78,9 @@
   {
     "file": "/samples/graphic_eq.shapeshifter",
     "name": "Graphic EQ"
+  },
+  {
+    "file": "/samples/mic_to_mute.shapeshifter",
+    "name": "Mic to Mute"
   }
 ]
