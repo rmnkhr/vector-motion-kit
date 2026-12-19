@@ -165,9 +165,15 @@ function drawPath(
         const gap = totalLength - visible;
         const offset = (path.trimPathStart + path.trimPathOffset) * totalLength;
 
+        // The dash pattern repeats. When the visible part does not wrap past the
+        // path end, pad the gap by a full length so the next dash never starts
+        // at the end: a zero-length dash there is drawn as a stray round cap.
+        const startPos = ((offset % totalLength) + totalLength) % totalLength;
+        const wraps = startPos + visible > totalLength + 1e-6;
+
         ctx.save();
-        ctx.setLineDash([visible, gap]);
-        ctx.lineDashOffset = -offset;
+        ctx.setLineDash([visible, wraps ? gap : gap + totalLength]);
+        ctx.lineDashOffset = -startPos;
     }
 
     // Fill
