@@ -15,6 +15,7 @@ import DocsPage from './components/DocsPage';
 import ReversePage from './components/ReversePage';
 import InfoPage from './components/InfoPage';
 import MeshGradientPage from './components/MeshGradientPage';
+import GeneratorDialog, { type GeneratedEntry } from './components/generator/GeneratorDialog';
 
 type InitialUiState = {
     page: 'gallery' | 'docs' | 'reverse' | 'info' | 'mesh';
@@ -74,6 +75,7 @@ export default function App() {
     const [panelOpen, setPanelOpen] = useState(initialUi.panel);
     const [activePage, setActivePage] = useState<'gallery' | 'docs' | 'reverse' | 'info' | 'mesh'>(initialUi.page);
     const [pendingIconId, setPendingIconId] = useState(initialUi.icon);
+    const [generatorOpen, setGeneratorOpen] = useState(false);
 
 
     // Load built-in samples on mount
@@ -194,6 +196,19 @@ export default function App() {
         setColorOverrides(new Map());
         setPanelOpen(true);
     }, []);
+
+    const handleGenerated = useCallback(({ name, fileName, avd }: GeneratedEntry) => {
+        const icon: IconEntry = { id: `generated-${Date.now()}`, name, fileName, avd };
+        setIcons(prev => [icon, ...prev]);
+        setSelectedIcon(icon);
+        setCurrentTime(0);
+        setPlaying(true);
+        setColorOverrides(new Map());
+        setPanelOpen(true);
+        setGeneratorOpen(false);
+    }, []);
+
+    const closeGenerator = useCallback(() => setGeneratorOpen(false), []);
 
     const closePanel = useCallback(() => {
         setPanelOpen(false);
@@ -413,6 +428,11 @@ export default function App() {
                                 </div>
                             )}
                         </div>
+
+                        <button className="gen-fab" onClick={() => setGeneratorOpen(true)}>
+                            <span className="material-symbols-rounded">auto_awesome</span>
+                            Generate icon
+                        </button>
                     </>
                 ) : activePage === 'info' ? (
                     <InfoPage />
@@ -517,6 +537,7 @@ export default function App() {
                 )}
             </div>
 
+            <GeneratorDialog open={generatorOpen} onClose={closeGenerator} onAdd={handleGenerated} />
         </div>
     );
 }
