@@ -5,10 +5,13 @@ import {
     type CatalogIcon, type SymbolStyle, type Glyph,
 } from '../../generator/glyphs';
 import {
-    RECIPES, KIND_LABEL, SLASH_MATCH_LIMIT, defaultValues,
-    type Recipe, type RecipeContext, type ParamValues, type ParamDef, type RecipeKind, type ShapeShifterDoc,
+    RECIPES, BEHAVIORS, SLASH_MATCH_LIMIT, defaultValues, playbackLabel,
+    type Recipe, type RecipeContext, type ParamValues, type ParamDef, type ShapeShifterDoc,
+    type Behavior, type Playback, type LoopRepeat,
 } from '../../generator/recipes';
 import { buildIcon, loadRecipeGlyphs, scoreSlashMatch } from '../../generator/build';
+import { allowedBehaviors, endpointDiff, LOOP_DIFF_LIMIT } from '../../generator/playback';
+import { downloadBundle } from '../../generator/bundle';
 import LoopPreview from './LoopPreview';
 
 export interface GeneratedEntry {
@@ -35,7 +38,24 @@ const STYLES: { value: SymbolStyle; label: string }[] = [
 interface Built {
     avd: AnimatedVectorDrawable;
     doc: ShapeShifterDoc;
-    kind: RecipeKind;
+    /** Recipe's default playback for these values. */
+    playback: Playback;
+    loopable: boolean;
+    diff: number;
+}
+
+function makeBuilt(r: Recipe, c: RecipeContext, glyphs: Glyph[], v: ParamValues): Built {
+    const { avd, doc } = buildIcon(r, c, glyphs, v);
+    const diff = endpointDiff(avd);
+    return { avd, doc, playback: r.defaultPlayback(v), loopable: diff <= LOOP_DIFF_LIMIT, diff };
+}
+
+/** The wanted playback if the animation allows it, else the recipe's default, else the first allowed one. */
+function resolvePlayback(want: Playback | null, b: Built): Playback {
+    const allowed = allowedBehaviors(b.loopable);
+    if (want && allowed.includes(want.behavior)) return want;
+    if (allowed.includes(b.playback.behavior)) return b.playback;
+    return { behavior: allowed[0], repeat: b.playback.behavior === 'loop' ? b.playback.repeat : 'forever' };
 }
 
 export default function GeneratorDialog({ open, onClose, onAdd }: GeneratorDialogProps) {
@@ -54,6 +74,8 @@ export default function GeneratorDialog({ open, onClose, onAdd }: GeneratorDialo
     const [current, setCurrent] = useState<Built | null>(null);
     const [buildError, setBuildError] = useState('');
     const [slashMatch, setSlashMatch] = useState<number | undefined>(undefined);
+    const [behaviorFilter, setBehaviorFilter] = useState<Behavior | 'all'>('all');
+    const [wanted, setWanted] = useState<Playback | null>(null);
     const matchCache = useRef(new Map<string, number>());
 
     // ── Data ────────────────────────────────────────────────────────────
@@ -119,6 +141,7 @@ export default function GeneratorDialog({ open, onClose, onAdd }: GeneratorDialo
     }, []);
 
     const applicable = useMemo(() => (ctx ? RECIPES.filter(r => r.appliesTo(ctx)) : []), [ctx]);
+    const shown = behaviorFilter === 'all' ? applicable : applicable.filter(r => r.supports.includes(behaviorFilter));
 
     // Recipe step: build every applicable recipe with its defaults.
     useEffect(() => {
@@ -130,13 +153,12 @@ export default function GeneratorDialog({ open, onClose, onAdd }: GeneratorDialo
             prepare(r, base).then(({ glyphs, ctx: c }) => {
                 if (cancelled) return;
                 if (r.id === 'slash') setSlashMatch(c.slashMatch);
-                const v = defaultValues(r.params(c));
-                const { avd, doc } = buildIcon(r, c, glyphs, v);
-                setPreviews(p => ({ ...p, [r.id]: { avd, doc, kind: r.kind(v) } }));
+                const v = defaultValues(r.params(c), r, behaviorFilter);
+                setPreviews(p => ({ ...p, [r.id]: makeBuilt(r, c, glyphs, v) }));
             }).catch(e => !cancelled && setPreviews(p => ({ ...p, [r.id]: { error: String(e.message ?? e) } })));
         }
         return () => { cancelled = true; };
-    }, [open, step, icon, style, fill, prepare]);
+    }, [open, step, icon, style, fill, prepare, behaviorFilter]);
 
     // Params step: rebuild on every change.
     useEffect(() => {
@@ -146,8 +168,7 @@ export default function GeneratorDialog({ open, onClose, onAdd }: GeneratorDialo
         prepare(recipe, base).then(({ glyphs, ctx: c }) => {
             if (cancelled) return;
             if (recipe.id === 'slash') setSlashMatch(c.slashMatch);
-            const { avd, doc } = buildIcon(recipe, c, glyphs, values);
-            setCurrent({ avd, doc, kind: recipe.kind(values) });
+            setCurrent(makeBuilt(recipe, c, glyphs, values));
             setBuildError('');
         }).catch(e => !cancelled && setBuildError(String(e.message ?? e)));
         return () => { cancelled = true; };
@@ -163,7 +184,12 @@ export default function GeneratorDialog({ open, onClose, onAdd }: GeneratorDialo
     const pickRecipe = (r: Recipe) => {
         if (!ctx) return;
         setRecipe(r);
-        setValues(defaultValues(r.params(ctx)));
+        const v = defaultValues(r.params(ctx), r, behaviorFilter);
+        setValues(v);
+        setWanted(behaviorFilter === 'all' ? null : {
+            behavior: behaviorFilter,
+            repeat: r.defaultPlayback(v).repeat,
+        });
         setCurrent(null);
         setStep('params');
     };
@@ -181,6 +207,22 @@ export default function GeneratorDialog({ open, onClose, onAdd }: GeneratorDialo
         a.download = `${docName}.shapeshifter`;
         a.click();
         URL.revokeObjectURL(a.href);
+    };
+
+    const playback = current ? resolvePlayback(wanted, current) : null;
+
+    const downloadAndroid = () => {
+        if (!current || !recipe || !ctx || !playback) return;
+        const on = ctx.pair === 2 ? ctx.name.slice(0, -4) : ctx.name;
+        downloadBundle({
+            doc: current.doc, playback, loopable: current.loopable, endpointDiff: current.diff,
+            states: recipe.id === 'slash' ? (values.mode === 'off' ? { start: on, end: `${on}_off` } : { start: `${on}_off`, end: on }) : null,
+            meta: {
+                icon: ctx.name, source: 'Material Symbols (Apache License 2.0)', style: ctx.style, fill: ctx.fill, weight: 400,
+                recipe: { id: recipe.id, params: values },
+                ...(recipe.id === 'slash' ? { exact: (ctx.slashMatch ?? 100) <= SLASH_MATCH_LIMIT } : {}),
+            },
+        });
     };
 
     const add = () => {
@@ -285,21 +327,33 @@ export default function GeneratorDialog({ open, onClose, onAdd }: GeneratorDialo
                                 <StyleControls style={style} fill={fill} onStyle={setStyle} onFill={setFill} />
                             </div>
                         </div>
+                        <div className="gen-filter-row" role="radiogroup" aria-label="Filter recipes by behavior">
+                            {([{ value: 'all', label: 'All', symbol: 'apps', hint: 'Every recipe for this icon.' }, ...BEHAVIORS] as const).map(b => (
+                                <button key={b.value} role="radio" aria-checked={behaviorFilter === b.value} title={b.hint}
+                                    className={`gen-chip ${behaviorFilter === b.value ? 'selected' : ''}`}
+                                    onClick={() => setBehaviorFilter(b.value)}>
+                                    <span className="material-symbols-rounded">{behaviorFilter === b.value ? 'check' : b.symbol}</span>
+                                    {b.label}
+                                </button>
+                            ))}
+                        </div>
                         <div className="gen-recipe-grid">
-                            {applicable.map(r => {
+                            {shown.length === 0 && <p className="gen-empty">No recipe for this icon has that behavior yet.</p>}
+                            {shown.map(r => {
                                 const p = previews[r.id];
                                 const built = p && 'avd' in p ? p : null;
+                                const pb = built ? resolvePlayback(behaviorFilter === 'all' ? null : { behavior: behaviorFilter, repeat: built.playback.repeat }, built) : null;
                                 return (
                                     <button key={r.id} className="gen-recipe-card" onClick={() => pickRecipe(r)} disabled={!built}>
                                         <div className="gen-recipe-preview">
-                                            {built ? <LoopPreview avd={built.avd} kind={built.kind} size={72} />
+                                            {built && pb ? <LoopPreview avd={built.avd} playback={pb} size={72} />
                                                 : p && 'error' in p ? <span className="gen-error">{p.error}</span>
                                                     : <span className="gen-loading" />}
                                         </div>
                                         <div className="gen-recipe-title">
                                             <span className="material-symbols-rounded">{r.symbol}</span>
                                             {r.name}
-                                            {built && <span className="gen-kind">{KIND_LABEL[built.kind]}</span>}
+                                            {pb && <span className="gen-kind">{playbackLabel(pb)}</span>}
                                         </div>
                                         <p className="gen-recipe-desc">{r.description}</p>
                                         {r.id === 'slash' && slashMatch !== undefined && <MatchNote score={slashMatch} name={icon.name} />}
@@ -316,11 +370,14 @@ export default function GeneratorDialog({ open, onClose, onAdd }: GeneratorDialo
                         <div className="gen-body gen-params-layout">
                             <div className="gen-stage">
                                 <div className="gen-stage-box">
-                                    {current ? <LoopPreview avd={current.avd} kind={current.kind} size={200} /> : <span className="gen-loading" />}
+                                    {current && playback ? <LoopPreview avd={current.avd} playback={playback} size={200} /> : <span className="gen-loading" />}
                                 </div>
-                                {current && (
+                                {current && playback && (
                                     <div className="gen-stage-meta">
-                                        <span className="player-meta-pill">{KIND_LABEL[current.kind]}</span>
+                                        <span className="player-meta-pill">{playbackLabel(playback)}</span>
+                                        <span className="player-meta-pill" title={`First and last frames differ on ${current.diff.toFixed(1)}% of ink pixels`}>
+                                            {current.loopable ? 'Start = end' : 'Start ≠ end'}
+                                        </span>
                                         <span className="player-meta-pill">{current.avd.totalDuration} ms</span>
                                         <span className="player-meta-pill">{STYLES.find(s => s.value === style)?.label}{fill ? ' · Filled' : ''}</span>
                                     </div>
@@ -329,7 +386,7 @@ export default function GeneratorDialog({ open, onClose, onAdd }: GeneratorDialo
                                     <div className="gen-frames">
                                         {[0, 0.25, 0.5, 0.75, 1].map(f => (
                                             <div key={f} className="gen-frame">
-                                                <LoopPreview avd={current.avd} kind={current.kind} size={36} still={f} />
+                                                <LoopPreview avd={current.avd} playback={playback ?? current.playback} size={36} still={f} />
                                                 <span>{Math.round(f * current.avd.totalDuration)}</span>
                                             </div>
                                         ))}
@@ -339,6 +396,17 @@ export default function GeneratorDialog({ open, onClose, onAdd }: GeneratorDialo
                                 {buildError && <p className="gen-error">{buildError}</p>}
                             </div>
                             <div className="gen-form">
+                                {current && playback && (
+                                    <BehaviorField playback={playback} loopable={current.loopable} presets={recipe.presets}
+                                        onChange={(p, preset) => {
+                                            if (preset) {
+                                                const next = { ...values, ...preset };
+                                                setValues(next);
+                                                if (p.behavior === 'loop') p = { ...p, repeat: recipe.defaultPlayback(next).repeat };
+                                            }
+                                            setWanted(p);
+                                        }} />
+                                )}
                                 <div className="gen-field">
                                     <label>Style</label>
                                     <StyleControls style={style} fill={fill} onStyle={setStyle} onFill={setFill} />
@@ -358,6 +426,11 @@ export default function GeneratorDialog({ open, onClose, onAdd }: GeneratorDialo
                                 <span className="material-symbols-rounded">download</span>
                                 .shapeshifter
                             </button>
+                            <button className="gen-outlined-btn" onClick={downloadAndroid} disabled={!current}
+                                title="AVD XML, reverse + selector for Reverse, manifest.json and Kotlin usage for the chosen behavior">
+                                <span className="material-symbols-rounded">android</span>
+                                Android bundle
+                            </button>
                             <button className="gen-filled-btn" onClick={add} disabled={!current}>
                                 <span className="material-symbols-rounded">add</span>
                                 Add to gallery
@@ -366,6 +439,54 @@ export default function GeneratorDialog({ open, onClose, onAdd }: GeneratorDialo
                     </>
                 )}
             </div>
+        </div>
+    );
+}
+
+function BehaviorField({ playback, loopable, presets, onChange }: {
+    playback: Playback; loopable: boolean; presets?: Recipe['presets'];
+    onChange: (p: Playback, preset?: ParamValues) => void;
+}) {
+    const allowed = allowedBehaviors(loopable);
+    const info = BEHAVIORS.find(b => b.value === playback.behavior)!;
+    return (
+        <div className="gen-field">
+            <label>Behavior</label>
+            <div className="gen-filter-row" role="radiogroup" aria-label="Behavior">
+                {BEHAVIORS.map(b => {
+                    const preset = allowed.includes(b.value) ? undefined : presets?.[b.value];
+                    const ok = allowed.includes(b.value) || !!preset;
+                    const selected = playback.behavior === b.value;
+                    return (
+                        <button key={b.value} role="radio" aria-checked={selected} disabled={!ok}
+                            title={ok ? b.hint : loopable ? 'Start and end look the same, so this animation loops.' : 'Start and end differ, so it cannot loop seamlessly.'}
+                            className={`gen-chip ${selected ? 'selected' : ''}`}
+                            onClick={() => onChange({ ...playback, behavior: b.value }, preset)}>
+                            <span className="material-symbols-rounded">{selected ? 'check' : b.symbol}</span>
+                            {b.label}
+                        </button>
+                    );
+                })}
+            </div>
+            {playback.behavior === 'loop' && (
+                <div className="gen-segmented gen-segmented-sm" role="radiogroup" aria-label="Repeat">
+                    {([['forever', 'Forever'], ['tap', 'On each tap']] as [LoopRepeat, string][]).map(([v, l]) => (
+                        <button key={v} role="radio" aria-checked={playback.repeat === v}
+                            className={playback.repeat === v ? 'selected' : ''}
+                            onClick={() => onChange({ ...playback, repeat: v })}>
+                            {playback.repeat === v && <span className="material-symbols-rounded">check</span>}
+                            {l}
+                        </button>
+                    ))}
+                </div>
+            )}
+            <p className="gen-hint">
+                {info.hint}
+                {allowed.length < BEHAVIORS.filter(b => allowed.includes(b.value) || presets?.[b.value]).length
+                    ? ' Other behaviors adjust the parameters to fit.'
+                    : !loopable ? ' Loop is off because the first and last frames differ.'
+                        : ' Reverse and State are off because the first and last frames match.'}
+            </p>
         </div>
     );
 }

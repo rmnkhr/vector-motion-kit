@@ -28,7 +28,10 @@ function applyTargetAnimation(
     targetAnim: TargetAnimation,
     timeMs: number,
 ) {
-    const node = findNode(drawable.children, targetAnim.targetName);
+    // A target can be the root <vector> itself (e.g. fading the whole icon's alpha).
+    const node = targetAnim.targetName && targetAnim.targetName === drawable.name
+        ? (drawable as unknown as VNode)
+        : findNode(drawable.children, targetAnim.targetName);
     if (!node) return;
 
     // Group animators by property — multiple sequential blocks can target the same prop

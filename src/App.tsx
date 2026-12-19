@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useMemo } from 'react';
 import appLogo from './assets/images/app_logo.svg';
 import type { AnimatedVectorDrawable, ColorOverrides } from './parser/types';
 import { parseAvdXml } from './parser/avdParser';
@@ -16,6 +16,9 @@ import ReversePage from './components/ReversePage';
 import InfoPage from './components/InfoPage';
 import MeshGradientPage from './components/MeshGradientPage';
 import GeneratorDialog, { type GeneratedEntry } from './components/generator/GeneratorDialog';
+import { BEHAVIORS, BEHAVIOR_LABEL, type Behavior, type ShapeShifterDoc } from './generator/recipes';
+import { allowedBehaviors, classify, type BehaviorInfo } from './generator/playback';
+import { downloadBundle } from './generator/bundle';
 
 type InitialUiState = {
     page: 'gallery' | 'docs' | 'reverse' | 'info' | 'mesh';
@@ -24,6 +27,7 @@ type InitialUiState = {
     loop: boolean;
     icon: string;
     panel: boolean;
+    behavior: Behavior | 'all';
 };
 
 function parseInitialUiState(): InitialUiState {
@@ -35,6 +39,7 @@ function parseInitialUiState(): InitialUiState {
             loop: true,
             icon: '',
             panel: false,
+            behavior: 'all' as const,
         };
     }
 
@@ -51,6 +56,7 @@ function parseInitialUiState(): InitialUiState {
         loop,
         icon: p.get('icon') || '',
         panel: p.get('panel') === '1',
+        behavior: (['loop', 'reverse', 'state'] as const).find(b => b === p.get('b')) ?? 'all',
     };
 }
 
@@ -59,6 +65,8 @@ export interface IconEntry {
     name: string;
     fileName: string;
     avd: AnimatedVectorDrawable;
+    /** Overrides the automatic behavior (e.g. a one-way State instead of an on/off toggle). */
+    behavior?: Behavior;
 }
 
 export default function App() {
@@ -76,12 +84,13 @@ export default function App() {
     const [activePage, setActivePage] = useState<'gallery' | 'docs' | 'reverse' | 'info' | 'mesh'>(initialUi.page);
     const [pendingIconId, setPendingIconId] = useState(initialUi.icon);
     const [generatorOpen, setGeneratorOpen] = useState(false);
+    const [behaviorFilter, setBehaviorFilter] = useState<Behavior | 'all'>(initialUi.behavior);
 
 
     // Load built-in samples on mount
     useEffect(() => {
         const loadSamples = async () => {
-            type SampleEntry = { file: string; name: string };
+            type SampleEntry = { file: string; name: string; behavior?: Behavior };
             let sampleFiles: SampleEntry[] = [];
 
             try {
@@ -109,6 +118,7 @@ export default function App() {
                         name: sample.name,
                         fileName: sample.file.split('/').pop() || '',
                         avd,
+                        behavior: sample.behavior,
                     });
                 } catch (e) {
                     console.warn(`Failed to load sample ${sample.file}:`, e);
@@ -326,6 +336,7 @@ export default function App() {
         const params = new URLSearchParams();
         if (activePage !== 'gallery') params.set('page', activePage);
         if (searchQuery) params.set('q', searchQuery);
+        if (behaviorFilter !== 'all') params.set('b', behaviorFilter);
         if (!loop) params.set('loop', '0');
         if (speed !== 1) params.set('speed', String(speed));
         if (selectedIcon) params.set('icon', selectedIcon.id);
@@ -335,11 +346,54 @@ export default function App() {
         if (next !== `${window.location.pathname}${window.location.search}`) {
             window.history.replaceState(null, '', next);
         }
-    }, [activePage, searchQuery, loop, speed, selectedIcon, panelOpen]);
+    }, [activePage, searchQuery, behaviorFilter, loop, speed, selectedIcon, panelOpen]);
 
-    const filteredIcons = searchQuery
+    // Loop / Reverse / State for every icon, from its first and last frames.
+    const behaviorInfo = useMemo(() => {
+        const map = new Map<string, BehaviorInfo>();
+        for (const i of icons) map.set(i.id, classify(i.avd, i.behavior));
+        return map;
+    }, [icons]);
+    const selectedInfo = useMemo(
+        () => (selectedIcon ? behaviorInfo.get(selectedIcon.id) ?? classify(selectedIcon.avd, selectedIcon.behavior) : null),
+        [selectedIcon, behaviorInfo],
+    );
+    const selectedBehavior = selectedInfo?.playback.behavior;
+
+    // Loop icons keep playing; Reverse and State icons play once and stop.
+    useEffect(() => {
+        if (!selectedBehavior) return;
+        setReversed(false);
+        setLoop(selectedBehavior === 'loop');
+    }, [selectedIcon?.id, selectedBehavior]);
+
+    const setIconBehavior = useCallback((id: string, behavior: Behavior) => {
+        setIcons(prev => prev.map(i => (i.id === id ? { ...i, behavior } : i)));
+        setSelectedIcon(prev => (prev && prev.id === id ? { ...prev, behavior } : prev));
+    }, []);
+
+    const handleAndroidBundle = useCallback(() => {
+        if (!selectedIcon || !selectedInfo) return;
+        const doc: ShapeShifterDoc = JSON.parse(avdToShapeShifterJson(selectedIcon.avd));
+        const name = (selectedIcon.avd.drawable.name || selectedIcon.name)
+            .toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+        downloadBundle({
+            doc, name, playback: selectedInfo.playback, loopable: selectedInfo.loopable, endpointDiff: selectedInfo.diff,
+            meta: { title: selectedIcon.name, source: `Vector Motion Kit gallery (${selectedIcon.fileName})` },
+        });
+    }, [selectedIcon, selectedInfo]);
+
+    const searched = searchQuery
         ? icons.filter(i => i.name.toLowerCase().includes(searchQuery.toLowerCase()))
         : icons;
+    const behaviorCounts = useMemo(() => {
+        const c: Record<Behavior, number> = { loop: 0, reverse: 0, state: 0 };
+        for (const i of searched) { const b = behaviorInfo.get(i.id)?.playback.behavior; if (b) c[b]++; }
+        return c;
+    }, [searched, behaviorInfo]);
+    const filteredIcons = behaviorFilter === 'all'
+        ? searched
+        : searched.filter(i => behaviorInfo.get(i.id)?.playback.behavior === behaviorFilter);
 
     return (
         <div className="app">
@@ -408,6 +462,22 @@ export default function App() {
                             </div>
                         </header>
 
+                        <div className="behavior-chips" role="radiogroup" aria-label="Filter icons by behavior">
+                            {([{ value: 'all', label: 'All', symbol: 'apps', hint: 'Every icon.' }, ...BEHAVIORS] as const).map(b => {
+                                const selected = behaviorFilter === b.value;
+                                const count = b.value === 'all' ? searched.length : behaviorCounts[b.value];
+                                return (
+                                    <button key={b.value} role="radio" aria-checked={selected} title={b.hint}
+                                        className={`gen-chip behavior-${b.value} ${selected ? 'selected' : ''}`}
+                                        onClick={() => setBehaviorFilter(b.value)}>
+                                        <span className="material-symbols-rounded">{selected ? 'check' : b.symbol}</span>
+                                        {b.label}
+                                        <span className="behavior-chip-count">{count}</span>
+                                    </button>
+                                );
+                            })}
+                        </div>
+
                         {/* Content area */}
                         <div className="scroll-area">
                             {/* Icon grid */}
@@ -417,11 +487,17 @@ export default function App() {
                                         key={icon.id}
                                         icon={icon}
                                         isSelected={selectedIcon?.id === icon.id}
+                                        behavior={behaviorInfo.get(icon.id)?.playback.behavior}
                                         onClick={() => selectIcon(icon)}
                                     />
                                 ))}
                             </div>
 
+                            {icons.length > 0 && filteredIcons.length === 0 && (
+                                <div className="empty-state">
+                                    <p>No {behaviorFilter !== 'all' ? BEHAVIOR_LABEL[behaviorFilter] + ' ' : ''}icons{searchQuery ? ` match “${searchQuery}”` : ''}.</p>
+                                </div>
+                            )}
                             {icons.length === 0 && (
                                 <div className="empty-state">
                                     <p>Loading sample icons...</p>
@@ -475,6 +551,7 @@ export default function App() {
                                     <p className="player-stage-subtitle">Inspect motion, timing and color before export.</p>
                                 </div>
                                 <div className="player-stage-meta">
+                                    {selectedBehavior && <span className={`player-meta-pill behavior-pill behavior-${selectedBehavior}`}>{BEHAVIOR_LABEL[selectedBehavior]}</span>}
                                     <span className="player-meta-pill">{selectedIcon.avd.drawable.viewportWidth}×{selectedIcon.avd.drawable.viewportHeight}</span>
                                     <span className="player-meta-pill">{selectedIcon.avd.totalDuration}ms</span>
                                 </div>
@@ -492,6 +569,7 @@ export default function App() {
                                     onTimeUpdate={handleTimeUpdate}
                                     onEnded={handleEnded}
                                     canvasSize={200}
+                                    seamless={selectedBehavior === 'loop'}
                                 />
                             </div>
 
@@ -512,6 +590,31 @@ export default function App() {
                             />
                         </div>
 
+                        {selectedInfo && selectedIcon.avd.animations.length > 0 && (
+                            <div className="detail-section behavior-section">
+                                <span className="player-stage-label">Behavior</span>
+                                <div className="gen-filter-row" role="radiogroup" aria-label="Behavior">
+                                    {BEHAVIORS.map(b => {
+                                        const ok = allowedBehaviors(selectedInfo.loopable).includes(b.value);
+                                        const selected = selectedBehavior === b.value;
+                                        return (
+                                            <button key={b.value} role="radio" aria-checked={selected} disabled={!ok}
+                                                title={ok ? b.hint : selectedInfo.loopable ? 'First and last frames match, so this icon loops.' : 'First and last frames differ, so it cannot loop seamlessly.'}
+                                                className={`gen-chip behavior-${b.value} ${selected ? 'selected' : ''}`}
+                                                onClick={() => setIconBehavior(selectedIcon.id, b.value)}>
+                                                <span className="material-symbols-rounded">{selected ? 'check' : b.symbol}</span>
+                                                {b.label}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                                <p className="gen-hint">
+                                    {BEHAVIORS.find(b => b.value === selectedBehavior)?.hint}{' '}
+                                    {selectedInfo.loopable ? 'First and last frames match.' : `First and last frames differ (${selectedInfo.diff.toFixed(0)}% of pixels).`}
+                                </p>
+                            </div>
+                        )}
+
                         <div className="color-editor-box detail-section">
                             <ColorEditor
                                 drawable={selectedIcon.avd.drawable}
@@ -524,6 +627,13 @@ export default function App() {
                             <button className="btn-export" onClick={handleExport}>
                                 <span className="material-symbols-rounded" style={{ fontSize: 18 }}>download</span>
                                 Export AVD
+                            </button>
+                            <button
+                                className="btn-export-icon"
+                                onClick={handleAndroidBundle}
+                                title="Android bundle (.zip): AVD, reverse + selector for toggles, manifest.json and Kotlin usage"
+                            >
+                                <span className="material-symbols-rounded">android</span>
                             </button>
                             <button
                                 className="btn-export-icon"

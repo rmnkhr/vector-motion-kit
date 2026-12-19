@@ -72,7 +72,12 @@ function writeVector(
     lines.push(`${indent}    android:width="${outSize}dp"`);
     lines.push(`${indent}    android:height="${outSize}dp"`);
     lines.push(`${indent}    android:viewportWidth="${drawable.viewportWidth}"`);
-    lines.push(`${indent}    android:viewportHeight="${drawable.viewportHeight}">`);
+    if (drawable.alpha !== undefined && drawable.alpha !== 1) {
+        lines.push(`${indent}    android:viewportHeight="${drawable.viewportHeight}"`);
+        lines.push(`${indent}    android:alpha="${drawable.alpha}">`);
+    } else {
+        lines.push(`${indent}    android:viewportHeight="${drawable.viewportHeight}">`);
+    }
 
     writeChildren(lines, drawable.children, colorOverrides, options, indent + '    ');
 

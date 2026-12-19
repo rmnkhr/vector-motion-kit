@@ -5,7 +5,8 @@
   },
   {
     "file": "/samples/heartbreak.shapeshifter",
-    "name": "Heartbreak"
+    "name": "Heartbreak",
+    "behavior": "state"
   },
   {
     "file": "/samples/searchtoclose.shapeshifter",

@@ -28,8 +28,22 @@ export function renderFrame(
     const scaleY = canvasHeight / drawable.viewportHeight;
     ctx.scale(scaleX, scaleY);
 
-    // Global alpha
+    // Root alpha fades the whole icon as one layer, like Android does, so
+    // overlapping paths do not show through each other.
     if (drawable.alpha !== undefined && drawable.alpha < 1) {
+        const layer = document.createElement('canvas');
+        layer.width = ctx.canvas.width;
+        layer.height = ctx.canvas.height;
+        const lctx = layer.getContext('2d');
+        if (lctx) {
+            lctx.setTransform(ctx.getTransform());
+            drawChildren(lctx, drawable.children, colorOverrides, defaultFillColor);
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.globalAlpha = Math.max(0, drawable.alpha);
+            ctx.drawImage(layer, 0, 0);
+            ctx.restore();
+            return;
+        }
         ctx.globalAlpha = drawable.alpha;
     }
 

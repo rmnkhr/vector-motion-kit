@@ -6,13 +6,32 @@
  */
 import type { Glyph, SymbolStyle } from './glyphs';
 
-export type RecipeKind = 'toggle' | 'loop' | 'oneShot';
+/**
+ * How an animated icon is used in an app.
+ *   loop    – start and end frames match; repeats forever or replays on each tap
+ *   reverse – on/off: plays forward, then backward on the next tap
+ *   state   – one-way change from state A to state B
+ */
+export type Behavior = 'loop' | 'reverse' | 'state';
+export type LoopRepeat = 'forever' | 'tap';
 
-export const KIND_LABEL: Record<RecipeKind, string> = {
-    toggle: 'On / off',
-    loop: 'Loop',
-    oneShot: 'Play on tap',
-};
+export interface Playback {
+    behavior: Behavior;
+    /** Only for loop. */
+    repeat: LoopRepeat;
+}
+
+export const BEHAVIORS: { value: Behavior; label: string; symbol: string; hint: string }[] = [
+    { value: 'loop', label: 'Loop', symbol: 'repeat', hint: 'Start and end frames match: repeats forever or replays on each tap.' },
+    { value: 'reverse', label: 'Reverse', symbol: 'swap_horiz', hint: 'On / off: plays forward, then backward on the next tap.' },
+    { value: 'state', label: 'State', symbol: 'arrow_right_alt', hint: 'One-way change from state A to state B.' },
+];
+
+export const BEHAVIOR_LABEL: Record<Behavior, string> = { loop: 'Loop', reverse: 'Reverse', state: 'State' };
+
+export function playbackLabel(p: Playback): string {
+    return p.behavior === 'loop' ? (p.repeat === 'forever' ? 'Loop · forever' : 'Loop · on tap') : BEHAVIOR_LABEL[p.behavior];
+}
 
 export type ParamValue = number | string;
 export type ParamValues = Record<string, ParamValue>;
@@ -44,7 +63,12 @@ export interface Recipe {
     symbol: string;
     appliesTo(ctx: RecipeContext): boolean;
     params(ctx: RecipeContext): ParamDef[];
-    kind(values: ParamValues): RecipeKind;
+    /** Behaviors this recipe is designed for (used by the recipe filter chips). */
+    supports: Behavior[];
+    /** How the icon plays by default with these values. */
+    defaultPlayback(values: ParamValues): Playback;
+    /** Parameter overrides that make the recipe fit a behavior (e.g. a half turn for Reverse). */
+    presets?: Partial<Record<Behavior, ParamValues>>;
     /** Glyph names to load, in the order build() receives them. */
     glyphs(ctx: RecipeContext): string[];
     build(ctx: RecipeContext, glyphs: Glyph[], values: ParamValues): ShapeShifterDoc;
@@ -183,7 +207,8 @@ export const slashRecipe: Recipe = {
             options: [{ value: 'tl', label: 'Top left' }, { value: 'br', label: 'Bottom right' }],
         },
     ],
-    kind: () => 'toggle',
+    supports: ['reverse', 'state'],
+    defaultPlayback: () => ({ behavior: 'reverse', repeat: 'tap' }),
     glyphs: ctx => [slashBase(ctx), `${slashBase(ctx)}_off`],
     build(ctx, [base, off], v) {
         const b = new DocBuilder();
@@ -276,7 +301,9 @@ export const spinRecipe = transformRecipe({
         },
         easingParam(),
     ],
-    kind: v => (str(v, 'degrees') === '360' ? 'loop' : 'oneShot'),
+    supports: ['loop', 'reverse', 'state'],
+    defaultPlayback: v => (str(v, 'degrees') === '360' ? { behavior: 'loop', repeat: 'forever' } : { behavior: 'reverse', repeat: 'tap' }),
+    presets: { loop: { degrees: '360' }, reverse: { degrees: '180' }, state: { degrees: '90' } },
     animate(b, icon, v) {
         const deg = num(v, 'degrees') * (str(v, 'direction') === 'cw' ? 1 : -1);
         b.animate(icon, 'rotation', 0, num(v, 'duration'), 0, deg, str(v, 'easing'));
@@ -293,7 +320,8 @@ export const popRecipe = transformRecipe({
         { key: 'squash', label: 'Squash to', type: 'range', min: 0.5, max: 0.95, step: 0.01, default: 0.8 },
         { key: 'overshoot', label: 'Overshoot to', type: 'range', min: 1, max: 1.4, step: 0.01, default: 1.12 },
     ],
-    kind: () => 'oneShot',
+    supports: ['loop'],
+    defaultPlayback: () => ({ behavior: 'loop', repeat: 'tap' }),
     animate(b, icon, v) {
         const d = num(v, 'duration');
         const values = [1, num(v, 'squash'), num(v, 'overshoot'), 1];
@@ -316,7 +344,8 @@ export const wiggleRecipe = transformRecipe({
             options: [{ value: 'center', label: 'Center' }, { value: 'top', label: 'Top (bell)' }, { value: 'bottom', label: 'Bottom' }],
         },
     ],
-    kind: () => 'oneShot',
+    supports: ['loop'],
+    defaultPlayback: () => ({ behavior: 'loop', repeat: 'tap' }),
     pivotY: v => ({ center: 12, top: 3, bottom: 21 }[str(v, 'pivot')] ?? 12),
     animate(b, icon, v) {
         const a = num(v, 'angle'), n = num(v, 'swings');
@@ -339,7 +368,8 @@ export const pulseRecipe = transformRecipe({
         durationParam(900, 300, 2400),
         { key: 'scale', label: 'Grow to', type: 'range', min: 1.03, max: 1.4, step: 0.01, default: 1.15 },
     ],
-    kind: () => 'loop',
+    supports: ['loop'],
+    defaultPlayback: () => ({ behavior: 'loop', repeat: 'forever' }),
     animate(b, icon, v) {
         const d = num(v, 'duration'), s = num(v, 'scale');
         b.chain(icon, 'scaleX', [1, s, 1], d, 'ACCELERATE_DECELERATE');
@@ -349,6 +379,8 @@ export const pulseRecipe = transformRecipe({
 
 export const RECIPES: Recipe[] = [slashRecipe, spinRecipe, popRecipe, wiggleRecipe, pulseRecipe];
 
-export function defaultValues(params: ParamDef[]): ParamValues {
-    return Object.fromEntries(params.map(p => [p.key, p.default]));
+export function defaultValues(params: ParamDef[], recipe?: Recipe, behavior?: Behavior | 'all'): ParamValues {
+    const base: ParamValues = Object.fromEntries(params.map(p => [p.key, p.default]));
+    const preset = recipe && behavior && behavior !== 'all' ? recipe.presets?.[behavior] : undefined;
+    return { ...base, ...preset };
 }

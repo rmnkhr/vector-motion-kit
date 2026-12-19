@@ -166,17 +166,6 @@
           "toValue": "M 18 18 C 18 18 24 18 24 18 C 24 18 32 18 32 18 C 32 18 38 18 38 18 L 38 38 L 18 38 L 18 18 Z"
         },
         {
-          "id": "13359",
-          "layerId": "13341",
-          "propertyName": "alpha",
-          "startTime": 500,
-          "endTime": 900,
-          "interpolator": "FAST_OUT_SLOW_IN",
-          "type": "number",
-          "fromValue": 0.4,
-          "toValue": 1
-        },
-        {
           "id": "13360",
           "layerId": "13349",
           "propertyName": "pathData",

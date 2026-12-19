@@ -16,6 +16,8 @@ interface CanvasPlayerProps {
     onTimeUpdate: (time: number) => void;
     onEnded?: () => void;
     canvasSize?: number;
+    /** Loop without the pause between cycles (for animations whose ends match). */
+    seamless?: boolean;
 }
 
 const LOOP_DELAY_MS = 400;
@@ -31,6 +33,7 @@ export default function CanvasPlayer({
     onTimeUpdate,
     onEnded,
     canvasSize = 320,
+    seamless = false,
 }: CanvasPlayerProps) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const animFrameRef = useRef<number>(0);
@@ -104,6 +107,16 @@ export default function CanvasPlayer({
 
             const totalDuration = avd.totalDuration;
 
+            // ── Seamless loop: wrap around with no pause ─────────────────────
+            if (seamless && loop && !reversed && directionRef.current === 1 && totalDuration > 0
+                && accumulatedTimeRef.current >= totalDuration) {
+                accumulatedTimeRef.current %= totalDuration;
+                onTimeUpdate(accumulatedTimeRef.current);
+                draw(accumulatedTimeRef.current);
+                animFrameRef.current = requestAnimationFrame(tick);
+                return;
+            }
+
             // ── Reached the END (going forward) ─────────────────────────────
             if (directionRef.current === 1 && totalDuration > 0 && accumulatedTimeRef.current >= totalDuration) {
                 accumulatedTimeRef.current = totalDuration;
@@ -157,7 +170,7 @@ export default function CanvasPlayer({
                 cancelAnimationFrame(animFrameRef.current);
             }
         };
-    }, [playing, reversed, avd, speed, loop, draw, onTimeUpdate, onEnded]);
+    }, [playing, reversed, avd, speed, loop, seamless, draw, onTimeUpdate, onEnded]);
 
     // Draw on non-playing state / time scrub
     useEffect(() => {

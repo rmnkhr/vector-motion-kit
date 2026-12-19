@@ -1,5 +1,12 @@
 import { useRef, useEffect, useState, useCallback } from 'react';
 import type { IconEntry } from '../App';
+import type { Behavior } from '../generator/recipes';
+
+const BEHAVIOR_BADGE: Record<Behavior, { symbol: string; label: string }> = {
+    loop: { symbol: 'repeat', label: 'Loop' },
+    reverse: { symbol: 'swap_horiz', label: 'Reverse' },
+    state: { symbol: 'arrow_right_alt', label: 'State' },
+};
 import { renderFrame } from '../engine/renderer';
 import { applyAnimations } from '../engine/animator';
 import { useTheme } from '../theme/ThemeContext';
@@ -8,9 +15,10 @@ interface IconCardProps {
     icon: IconEntry;
     isSelected: boolean;
     onClick: () => void;
+    behavior?: Behavior;
 }
 
-export default function IconCard({ icon, isSelected, onClick }: IconCardProps) {
+export default function IconCard({ icon, isSelected, onClick, behavior }: IconCardProps) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const { colors } = useTheme();
     
@@ -20,6 +28,8 @@ export default function IconCard({ icon, isSelected, onClick }: IconCardProps) {
     const directionRef = useRef<1 | -1>(1); // 1 = forward, -1 = backward
     const animFrameRef = useRef(0);
     const isAnimatingRef = useRef(false);
+    const hoveredRef = useRef(false);
+    const isLoop = behavior === 'loop';
     
     const [isHovered, setIsHovered] = useState(false);
 
@@ -58,9 +68,18 @@ export default function IconCard({ icon, isSelected, onClick }: IconCardProps) {
 
         // Boundary checks
         if (directionRef.current === 1) {
-            // Forward: Loop or stop at end
             if (currentTimeRef.current >= duration) {
-                currentTimeRef.current = 0; // Loop forward while hovering
+                if (isLoop && hoveredRef.current) {
+                    // Loop icons keep repeating seamlessly while hovered
+                    currentTimeRef.current %= duration;
+                } else {
+                    // One shot: rest on the last frame. A loop that was left
+                    // mid-cycle finishes here, where its last frame equals the first.
+                    currentTimeRef.current = isLoop ? 0 : duration;
+                    isAnimatingRef.current = false;
+                    draw(currentTimeRef.current);
+                    return;
+                }
             }
         } else {
             // Backward: Stop at start
@@ -74,7 +93,7 @@ export default function IconCard({ icon, isSelected, onClick }: IconCardProps) {
 
         draw(currentTimeRef.current);
         animFrameRef.current = requestAnimationFrame(tick);
-    }, [icon.avd, draw]);
+    }, [icon.avd, draw, isLoop]);
 
     const startAnimating = useCallback(() => {
         if (isAnimatingRef.current) return;
@@ -110,6 +129,11 @@ export default function IconCard({ icon, isSelected, onClick }: IconCardProps) {
 
     const handleMouseEnter = () => {
         setIsHovered(true);
+        hoveredRef.current = true;
+        // A one-shot that already rests on its end plays again from the start
+        if (!isLoop && !isAnimatingRef.current && currentTimeRef.current >= icon.avd.totalDuration) {
+            currentTimeRef.current = 0;
+        }
         if (directionRef.current !== 1) {
             directionRef.current = 1;
             lastTimestampRef.current = 0;
@@ -119,6 +143,12 @@ export default function IconCard({ icon, isSelected, onClick }: IconCardProps) {
 
     const handleMouseLeave = () => {
         setIsHovered(false);
+        hoveredRef.current = false;
+        // Loops finish their current cycle; others rewind to their first frame
+        if (isLoop) {
+            startAnimating();
+            return;
+        }
         if (directionRef.current !== -1) {
             directionRef.current = -1;
             lastTimestampRef.current = 0;
@@ -142,6 +172,12 @@ export default function IconCard({ icon, isSelected, onClick }: IconCardProps) {
                 className="icon-thumb"
             />
             <span className="icon-name">{icon.name}</span>
+            {behavior && (
+                <span className={`icon-behavior behavior-${behavior}`}>
+                    <span className="material-symbols-rounded">{BEHAVIOR_BADGE[behavior].symbol}</span>
+                    {BEHAVIOR_BADGE[behavior].label}
+                </span>
+            )}
         </div>
     );
 }

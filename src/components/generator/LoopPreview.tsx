@@ -1,13 +1,13 @@
 import { useEffect, useRef } from 'react';
 import type { AnimatedVectorDrawable } from '../../parser/types';
-import type { RecipeKind } from '../../generator/recipes';
+import type { Playback } from '../../generator/recipes';
 import { applyAnimations } from '../../engine/animator';
 import { renderFrame } from '../../engine/renderer';
 import { useTheme } from '../../theme/ThemeContext';
 
 interface LoopPreviewProps {
     avd: AnimatedVectorDrawable | null;
-    kind: RecipeKind;
+    playback: Playback;
     size: number;
     /** Render a still frame at this fraction (0–1) instead of playing. */
     still?: number;
@@ -17,10 +17,10 @@ const HOLD_MS = 450;
 
 /**
  * Self-running preview that plays an animation the way it is meant to be used:
- * toggles go forward and back, loops repeat back to back, one-shots replay
- * after a pause.
+ * loops repeat back to back (or replay after a pause, like taps), reverse
+ * toggles go forward and back, state changes play once and reset.
  */
-export default function LoopPreview({ avd, kind, size, still }: LoopPreviewProps) {
+export default function LoopPreview({ avd, playback, size, still }: LoopPreviewProps) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const { colors } = useTheme();
 
@@ -45,11 +45,18 @@ export default function LoopPreview({ avd, kind, size, still }: LoopPreviewProps
         }
 
         // One cycle of the timeline, in ms, mapped to an animation time.
-        const cycle = kind === 'toggle' ? 2 * (T + HOLD_MS) : kind === 'loop' ? T : T + 2 * HOLD_MS;
+        const { behavior, repeat } = playback;
+        const forever = behavior === 'loop' && repeat === 'forever';
+        const cycle = behavior === 'reverse' ? 2 * (T + HOLD_MS)
+            : forever ? T
+                : behavior === 'loop' ? T + 2 * HOLD_MS
+                    : T + 3 * HOLD_MS;
         const timeAt = (ms: number) => {
             const c = ms % cycle;
-            if (kind === 'loop') return c;
-            if (kind === 'oneShot') return Math.min(T, Math.max(0, c - HOLD_MS));
+            if (forever) return c;
+            if (behavior === 'loop') return Math.min(T, Math.max(0, c - HOLD_MS));
+            // state: rest on A, play to B, rest on B, then start over
+            if (behavior === 'state') return c < HOLD_MS ? 0 : Math.min(T, c - HOLD_MS);
             if (c < HOLD_MS) return 0;
             if (c < HOLD_MS + T) return c - HOLD_MS;
             if (c < 2 * HOLD_MS + T) return T;
@@ -64,7 +71,7 @@ export default function LoopPreview({ avd, kind, size, still }: LoopPreviewProps
         };
         raf = requestAnimationFrame(tick);
         return () => cancelAnimationFrame(raf);
-    }, [avd, kind, size, still, colors.onSurface]);
+    }, [avd, playback.behavior, playback.repeat, size, still, colors.onSurface]);
 
     return <canvas ref={canvasRef} style={{ width: size, height: size, display: 'block' }} />;
 }

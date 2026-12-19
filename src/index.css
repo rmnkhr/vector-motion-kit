@@ -309,6 +309,7 @@ h6 {
 }
 
 .icon-card {
+  position: relative;
   background-color: var(--md-sys-color-surface-container);
   border-radius: 14px;
   padding: 21px;
@@ -3318,4 +3319,93 @@ h6 {
   .gen-params-layout { grid-template-columns: 1fr; }
   .gen-stage-box { height: 240px; }
   .gen-fab { right: 16px; bottom: 16px; }
+}
+
+/* Behavior chips */
+.gen-filter-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.gen-body > .gen-filter-row { margin-bottom: 16px; }
+.gen-chip:disabled { opacity: 0.38; cursor: default; }
+.gen-segmented-sm { align-self: flex-start; height: 32px; }
+.gen-hint {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
+  color: var(--text-secondary);
+}
+
+/* Gallery behavior filter */
+.behavior-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 32px 12px;
+}
+.behavior-chip-count {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-2xs);
+  opacity: 0.7;
+}
+.icon-behavior {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 6px 2px 4px;
+  border-radius: 6px;
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-semibold);
+  background: var(--behavior-container);
+  color: var(--behavior-on-container);
+  opacity: 0;
+  transform: translateY(-2px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  pointer-events: none;
+}
+.icon-behavior .material-symbols-rounded { font-size: 14px; }
+.icon-card:hover .icon-behavior,
+.icon-card:focus-visible .icon-behavior {
+  opacity: 1;
+  transform: none;
+}
+
+/* One color per behavior: Loop = tertiary, Reverse = primary, State = secondary */
+.behavior-loop {
+  --behavior-color: var(--md-sys-color-tertiary);
+  --behavior-container: var(--md-sys-color-tertiary-container);
+  --behavior-on-container: var(--md-sys-color-on-tertiary-container);
+}
+.behavior-reverse {
+  --behavior-color: var(--md-sys-color-primary);
+  --behavior-container: var(--md-sys-color-primary-container);
+  --behavior-on-container: var(--md-sys-color-on-primary-container);
+}
+.behavior-state {
+  --behavior-color: var(--md-sys-color-secondary);
+  --behavior-container: var(--md-sys-color-secondary-container);
+  --behavior-on-container: var(--md-sys-color-on-secondary-container);
+}
+.gen-chip[class*="behavior-"]:not(.behavior-all) > .material-symbols-rounded { color: var(--behavior-color); }
+.gen-chip[class*="behavior-"]:not(.behavior-all).selected {
+  background: var(--behavior-container);
+  color: var(--behavior-on-container);
+}
+.gen-chip[class*="behavior-"]:not(.behavior-all).selected > .material-symbols-rounded { color: inherit; }
+.behavior-pill {
+  background: var(--behavior-container);
+  color: var(--behavior-on-container);
+}
+
+.behavior-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+}
+.behavior-section .gen-hint { color: var(--md-sys-color-on-surface-variant); }
+/* Selected cards are primary-container already, so keep the badge readable there */
+.icon-card.selected .icon-behavior {
+  background: var(--md-sys-color-surface-container-highest);
+  color: var(--behavior-color);
 }
