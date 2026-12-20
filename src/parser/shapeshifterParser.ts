@@ -34,6 +34,7 @@ function parseVectorLayer(layer: Record<string, unknown>): VectorDrawable {
         viewportWidth: (layer.width as number) || 24,
         viewportHeight: (layer.height as number) || 24,
         alpha: (layer.alpha as number) ?? 1,
+        canvasColor: (layer.canvasColor as string) || undefined,
         children: parseChildren(layer.children as unknown[] || []),
     };
 }

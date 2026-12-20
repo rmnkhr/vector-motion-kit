@@ -49,6 +49,7 @@ export function avdToShapeShifterJson(avd: AnimatedVectorDrawable): string {
         ...(avd.drawable.alpha !== undefined && avd.drawable.alpha !== 1
             ? { alpha: avd.drawable.alpha }
             : {}),
+        ...(avd.drawable.canvasColor ? { canvasColor: avd.drawable.canvasColor } : {}),
         children,
     };
 

@@ -7,6 +7,8 @@ export interface VectorDrawable {
     viewportWidth: number;
     viewportHeight: number;
     alpha?: number;
+    /** ShapeShifter's editor background (vectorLayer.canvasColor); not part of the drawable. */
+    canvasColor?: string;
     children: VNode[];
 }
 
