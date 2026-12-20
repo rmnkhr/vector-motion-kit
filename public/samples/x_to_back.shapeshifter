@@ -18,7 +18,7 @@
               "name": "slash_01",
               "type": "path",
               "pathData": "M 4.999 17.586 L 17.586 4.999 L 19 6.414 L 6.414 19 Z",
-              "fillColor": "#000",
+              "fillColor": "#000000",
               "strokeWidth": 1
             },
             {
@@ -26,7 +26,7 @@
               "name": "slash_02",
               "type": "path",
               "pathData": "M 4.999 6.414 L 6.414 5 L 19 17.586 L 17.586 19 Z",
-              "fillColor": "#000",
+              "fillColor": "#000000",
               "strokeWidth": 1
             },
             {
@@ -39,7 +39,7 @@
                   "name": "arrow_middle_morph",
                   "type": "path",
                   "pathData": "",
-                  "fillColor": "#000",
+                  "fillColor": "#000000",
                   "strokeWidth": 1
                 }
               ]

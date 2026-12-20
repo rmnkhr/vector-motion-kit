@@ -65,7 +65,7 @@
           "name": "horizontal_stroke_left",
           "type": "path",
           "pathData": "M 5 11 L 13 11 L 13 13 L 5 13 Z",
-          "fillColor": "#000",
+          "fillColor": "#000000",
           "strokeWidth": 1
         }
       ]

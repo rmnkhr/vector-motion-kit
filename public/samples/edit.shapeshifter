@@ -30,7 +30,7 @@
           "name": "line",
           "type": "path",
           "pathData": "M 8 23 L 18 23",
-          "fillColor": "#000",
+          "fillColor": "#000000",
           "strokeColor": "#000000",
           "strokeWidth": 1,
           "trimPathStart": 1

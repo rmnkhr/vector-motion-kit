@@ -37,7 +37,7 @@
                   "name": "bottom",
                   "type": "path",
                   "pathData": "M 5 16 L 19 16",
-                  "fillColor": "#000",
+                  "fillColor": "#000000",
                   "strokeColor": "#000000",
                   "strokeWidth": 2,
                   "strokeLinecap": "square"
@@ -57,7 +57,7 @@
                   "name": "middle",
                   "type": "path",
                   "pathData": "M 5 12 L 19 12",
-                  "fillColor": "#000",
+                  "fillColor": "#000000",
                   "strokeColor": "#000000",
                   "strokeWidth": 2,
                   "strokeLinecap": "square"
@@ -77,7 +77,7 @@
                   "name": "top",
                   "type": "path",
                   "pathData": "M 5 8 L 19 8",
-                  "fillColor": "#000",
+                  "fillColor": "#000000",
                   "strokeColor": "#000000",
                   "strokeWidth": 2,
                   "strokeLinecap": "square"

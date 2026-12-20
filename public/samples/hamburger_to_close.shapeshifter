@@ -13,7 +13,7 @@
           "name": "center",
           "type": "path",
           "pathData": "M 4 13 C 3.717 13 3.479 12.904 3.288 12.713 C 3.096 12.521 3 12.283 3 12 C 3 11.717 3.096 11.479 3.288 11.287 C 3.479 11.096 3.717 11 4 11 L 20 11 C 20.283 11 20.521 11.096 20.712 11.287 C 20.904 11.479 21 11.717 21 12 C 21 12.283 20.904 12.521 20.712 12.713 C 20.521 12.904 20.283 13 20 13 L 4 13 Z",
-          "fillColor": "#fff",
+          "fillColor": "#000000",
           "strokeAlpha": 0.4,
           "strokeWidth": 1
         },
@@ -35,8 +35,8 @@
                   "name": "btn_right_1",
                   "type": "path",
                   "pathData": "M 12 12 L 20 12",
-                  "fillColor": "#fff",
-                  "strokeColor": "#fff",
+                  "fillColor": "#000000",
+                  "strokeColor": "#000000",
                   "strokeWidth": 2,
                   "strokeLinecap": "round"
                 }
@@ -54,8 +54,8 @@
                   "name": "btn_left_1",
                   "type": "path",
                   "pathData": "M 4 12 L 12 12",
-                  "fillColor": "#fff",
-                  "strokeColor": "#fff",
+                  "fillColor": "#000000",
+                  "strokeColor": "#000000",
                   "strokeWidth": 2,
                   "strokeLinecap": "round"
                 }
@@ -81,8 +81,8 @@
                   "name": "top_right_1",
                   "type": "path",
                   "pathData": "M 12 12 L 20 12",
-                  "fillColor": "#fff",
-                  "strokeColor": "#fff",
+                  "fillColor": "#000000",
+                  "strokeColor": "#000000",
                   "strokeWidth": 2,
                   "strokeLinecap": "round"
                 }
@@ -100,8 +100,8 @@
                   "name": "top_left_1",
                   "type": "path",
                   "pathData": "M 4 12 L 12 12",
-                  "fillColor": "#fff",
-                  "strokeColor": "#fff",
+                  "fillColor": "#000000",
+                  "strokeColor": "#000000",
                   "strokeWidth": 2,
                   "strokeLinecap": "round"
                 }

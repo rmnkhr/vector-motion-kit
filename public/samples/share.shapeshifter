@@ -5,7 +5,6 @@
       "id": "108",
       "name": "vector",
       "type": "vector",
-      "canvasColor": "#000000",
       "width": 24,
       "height": 24,
       "children": [
@@ -21,7 +20,7 @@
               "name": "top_path",
               "type": "path",
               "pathData": "M 18 3 C 17.47 3 16.961 3.211 16.586 3.586 C 16.211 3.961 16 4.47 16 5 C 16 5.53 16.211 6.039 16.586 6.414 C 16.961 6.789 17.47 7 18 7 C 18.53 7 19.039 6.789 19.414 6.414 C 19.789 6.039 20 5.53 20 5 C 20 4.47 19.789 3.961 19.414 3.586 C 19.039 3.211 18.53 3 18 3 Z",
-              "strokeColor": "#ffffff",
+              "strokeColor": "#000000",
               "strokeWidth": 2
             }
           ]
@@ -31,7 +30,7 @@
           "name": "middle_path",
           "type": "path",
           "pathData": "M 6 10 C 5.47 10 4.961 10.211 4.586 10.586 C 4.211 10.961 4 11.47 4 12 C 4 12.53 4.211 13.039 4.586 13.414 C 4.961 13.789 5.47 14 6 14 C 6.53 14 7.039 13.789 7.414 13.414 C 7.789 13.039 8 12.53 8 12 C 8 11.47 7.789 10.961 7.414 10.586 C 7.039 10.211 6.53 10 6 10 Z",
-          "strokeColor": "#ffffff",
+          "strokeColor": "#000000",
           "strokeWidth": 2
         },
         {
@@ -46,7 +45,7 @@
               "name": "bottom_path",
               "type": "path",
               "pathData": "M 18 17 C 17.47 17 16.961 17.211 16.586 17.586 C 16.211 17.961 16 18.47 16 19 C 16 19.53 16.211 20.039 16.586 20.414 C 16.961 20.789 17.47 21 18 21 C 18.53 21 19.039 20.789 19.414 20.414 C 19.789 20.039 20 19.53 20 19 C 20 18.47 19.789 17.961 19.414 17.586 C 19.039 17.211 18.53 17 18 17 Z",
-              "strokeColor": "#ffffff",
+              "strokeColor": "#000000",
               "strokeWidth": 2
             }
           ]
@@ -56,7 +55,7 @@
           "name": "line_1",
           "type": "path",
           "pathData": "M 6 12 C 6 12 13.314 7.734 18 5",
-          "strokeColor": "#ffffff",
+          "strokeColor": "#000000",
           "strokeWidth": 2,
           "strokeLinecap": "round",
           "strokeLinejoin": "round",
@@ -68,7 +67,7 @@
           "name": "line_2",
           "type": "path",
           "pathData": "M 18 19 L 6 12",
-          "strokeColor": "#ffffff",
+          "strokeColor": "#000000",
           "strokeWidth": 2,
           "strokeLinecap": "round",
           "strokeLinejoin": "round",

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { VectorDrawable, VNode, VPath, ColorOverrides } from '../parser/types';
+import { useTheme } from '../theme/ThemeContext';
 
 interface ColorEditorProps {
     drawable: VectorDrawable | null;
@@ -15,6 +16,8 @@ interface ColorEntry {
 
 export default function ColorEditor({ drawable, colorOverrides, onColorChange }: ColorEditorProps) {
     const [collapsed, setCollapsed] = useState(true);
+    // Paths without an override are drawn in the theme's color, so show that.
+    const { colors } = useTheme();
 
     const colorEntries = useMemo(() => {
         if (!drawable) return [];
@@ -80,7 +83,7 @@ export default function ColorEditor({ drawable, colorOverrides, onColorChange }:
                         const overrideColor = (entry.property === 'fillColor'
                             ? override?.fillColor
                             : override?.strokeColor);
-                        const currentColor = overrideColor || entry.originalColor;
+                        const currentColor = overrideColor || colors.onSurface || entry.originalColor;
 
                         return (
                             <div key={`${entry.pathName}-${entry.property}-${i}`} className="color-row">
@@ -168,6 +171,12 @@ function toHex6(color: string): string {
             return `#${c.slice(1, 7)}`;
         }
         if (c.length === 7) return c;
+    }
+
+    // rgb(25 28 32) / rgb(25, 28, 32) — theme colors come in this form.
+    const rgb = c.match(/^rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/);
+    if (rgb) {
+        return '#' + rgb.slice(1, 4).map(n => Math.min(255, +n).toString(16).padStart(2, '0')).join('');
     }
 
     return '#000000';
