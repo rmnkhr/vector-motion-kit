@@ -10,6 +10,7 @@ import CanvasPlayer from './components/CanvasPlayer';
 import PlaybackControls from './components/PlaybackControls';
 import ColorEditor from './components/ColorEditor';
 import IconCard from './components/IconCard';
+import DownloadSheet, { type DownloadOption } from './components/DownloadSheet';
 import ThemeToggle from './components/ThemeToggle';
 import DocsPage from './components/DocsPage';
 import ReversePage from './components/ReversePage';
@@ -18,7 +19,7 @@ import MeshGradientPage from './components/MeshGradientPage';
 import GeneratorDialog, { type GeneratedEntry } from './components/generator/GeneratorDialog';
 import { BEHAVIORS, BEHAVIOR_LABEL, type Behavior, type ShapeShifterDoc } from './generator/recipes';
 import { allowedBehaviors, classify, type BehaviorInfo } from './generator/playback';
-import { downloadBundle } from './generator/bundle';
+import { applyColorOverrides, useNeoShapeShifterUrl } from './export/neoShapeShifter';
 
 type InitialUiState = {
     page: 'gallery' | 'docs' | 'reverse' | 'info' | 'mesh';
@@ -372,16 +373,21 @@ export default function App() {
         setSelectedIcon(prev => (prev && prev.id === id ? { ...prev, behavior } : prev));
     }, []);
 
-    const handleAndroidBundle = useCallback(() => {
-        if (!selectedIcon || !selectedInfo) return;
+    const neoProject = useMemo(() => {
+        if (!selectedIcon) return null;
         const doc: ShapeShifterDoc = JSON.parse(avdToShapeShifterJson(selectedIcon.avd));
-        const name = (selectedIcon.avd.drawable.name || selectedIcon.name)
-            .toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
-        downloadBundle({
-            doc, name, playback: selectedInfo.playback, loopable: selectedInfo.loopable, endpointDiff: selectedInfo.diff,
-            meta: { title: selectedIcon.name, source: `Vector Motion Kit gallery (${selectedIcon.fileName})` },
-        });
-    }, [selectedIcon, selectedInfo]);
+        return applyColorOverrides(doc, colorOverrides);
+    }, [selectedIcon, colorOverrides]);
+    const neoUrl = useNeoShapeShifterUrl(neoProject);
+    const [downloadOpen, setDownloadOpen] = useState(false);
+    const closeDownload = useCallback(() => setDownloadOpen(false), []);
+    const fileStem = selectedIcon
+        ? (selectedIcon.avd.drawable.name || selectedIcon.name).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')
+        : '';
+    const downloadOptions: DownloadOption[] = [
+        { id: 'avd', icon: 'android', label: 'Animated Vector Drawable', detail: `avd_${fileStem}_24dp.xml · Android XML with your colors`, onSelect: handleExport },
+        { id: 'shapeshifter', icon: 'auto_transmission', label: 'ShapeShifter project', detail: `${fileStem}.shapeshifter · open in any ShapeShifter`, onSelect: handleDownloadShapeshifter },
+    ];
 
     const searched = searchQuery
         ? icons.filter(i => i.name.toLowerCase().includes(searchQuery.toLowerCase()))
@@ -624,25 +630,23 @@ export default function App() {
                         </div>
 
                         <div className="export-actions">
-                            <button className="btn-export" onClick={handleExport}>
+                            <button className="btn-export" onClick={() => setDownloadOpen(true)} aria-haspopup="dialog">
                                 <span className="material-symbols-rounded" style={{ fontSize: 18 }}>download</span>
-                                Export AVD
+                                Download
                             </button>
-                            <button
-                                className="btn-export-icon"
-                                onClick={handleAndroidBundle}
-                                title="Android bundle (.zip): AVD, reverse + selector for toggles, manifest.json and Kotlin usage"
+                            <a
+                                className="btn-neo"
+                                href={neoUrl ?? undefined}
+                                aria-disabled={!neoUrl}
+                                target="_blank"
+                                rel="noopener"
+                                title="Open this icon in NeoShapeShifter to keep editing (new tab)"
                             >
-                                <span className="material-symbols-rounded">android</span>
-                            </button>
-                            <button
-                                className="btn-export-icon"
-                                onClick={handleDownloadShapeshifter}
-                                title="Download .shapeshifter"
-                            >
-                                <span className="material-symbols-rounded">auto_transmission</span>
-                            </button>
+                                <span className="material-symbols-rounded" style={{ fontSize: 18 }}>auto_transmission</span>
+                                Edit in Neo
+                            </a>
                         </div>
+                        <DownloadSheet open={downloadOpen} title={`Download ${selectedIcon.name}`} options={downloadOptions} onClose={closeDownload} />
                     </>
                 )}
             </div>

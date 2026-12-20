@@ -11,8 +11,10 @@ import {
 } from '../../generator/recipes';
 import { buildIcon, loadRecipeGlyphs, scoreSlashMatch } from '../../generator/build';
 import { allowedBehaviors, endpointDiff, LOOP_DIFF_LIMIT } from '../../generator/playback';
-import { downloadBundle } from '../../generator/bundle';
+import { useNeoShapeShifterUrl } from '../../export/neoShapeShifter';
 import LoopPreview from './LoopPreview';
+import DownloadSheet, { type DownloadOption } from '../DownloadSheet';
+import { exportAvdXml } from '../../export/avdExporter';
 
 export interface GeneratedEntry {
     name: string;
@@ -198,6 +200,9 @@ export default function GeneratorDialog({ open, onClose, onAdd }: GeneratorDialo
 
     const iconLabel = icon?.name ?? '';
     const docName = current?.doc.layers.vectorLayer.name as string | undefined;
+    const neoUrl = useNeoShapeShifterUrl(current?.doc ?? null);
+    const [downloadOpen, setDownloadOpen] = useState(false);
+    const closeDownload = useCallback(() => setDownloadOpen(false), []);
 
     const download = () => {
         if (!current || !docName) return;
@@ -211,19 +216,20 @@ export default function GeneratorDialog({ open, onClose, onAdd }: GeneratorDialo
 
     const playback = current ? resolvePlayback(wanted, current) : null;
 
-    const downloadAndroid = () => {
-        if (!current || !recipe || !ctx || !playback) return;
-        const on = ctx.pair === 2 ? ctx.name.slice(0, -4) : ctx.name;
-        downloadBundle({
-            doc: current.doc, playback, loopable: current.loopable, endpointDiff: current.diff,
-            states: recipe.id === 'slash' ? (values.mode === 'off' ? { start: on, end: `${on}_off` } : { start: `${on}_off`, end: on }) : null,
-            meta: {
-                icon: ctx.name, source: 'Material Symbols (Apache License 2.0)', style: ctx.style, fill: ctx.fill, weight: 400,
-                recipe: { id: recipe.id, params: values },
-                ...(recipe.id === 'slash' ? { exact: (ctx.slashMatch ?? 100) <= SLASH_MATCH_LIMIT } : {}),
-            },
-        });
+    const downloadAvd = () => {
+        if (!current || !docName) return;
+        const xml = exportAvdXml(current.avd, undefined, { sizeDp: 24, tintColor: '#ffffff' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([xml], { type: 'text/xml' }));
+        a.download = `avd_${docName}_24dp.xml`;
+        a.click();
+        URL.revokeObjectURL(a.href);
     };
+
+    const downloadOptions: DownloadOption[] = [
+        { id: 'avd', icon: 'android', label: 'Animated Vector Drawable', detail: `avd_${docName ?? ''}_24dp.xml · Android XML`, onSelect: downloadAvd },
+        { id: 'shapeshifter', icon: 'auto_transmission', label: 'ShapeShifter project', detail: `${docName ?? ''}.shapeshifter · open in any ShapeShifter`, onSelect: download },
+    ];
 
     const add = () => {
         if (!current || !recipe || !docName) return;
@@ -422,20 +428,22 @@ export default function GeneratorDialog({ open, onClose, onAdd }: GeneratorDialo
                             </div>
                         </div>
                         <footer className="gen-footer">
-                            <button className="gen-outlined-btn" onClick={download} disabled={!current}>
+                            <button className="gen-outlined-btn" onClick={() => setDownloadOpen(true)} disabled={!current} aria-haspopup="dialog">
                                 <span className="material-symbols-rounded">download</span>
-                                .shapeshifter
+                                Download
                             </button>
-                            <button className="gen-outlined-btn" onClick={downloadAndroid} disabled={!current}
-                                title="AVD XML, reverse + selector for Reverse, manifest.json and Kotlin usage for the chosen behavior">
-                                <span className="material-symbols-rounded">android</span>
-                                Android bundle
-                            </button>
+                            <a className="gen-outlined-btn" href={neoUrl ?? undefined} aria-disabled={!neoUrl}
+                                target="_blank" rel="noopener"
+                                title="Open this icon in NeoShapeShifter to keep editing (new tab)">
+                                <span className="material-symbols-rounded">auto_transmission</span>
+                                Edit in Neo
+                            </a>
                             <button className="gen-filled-btn" onClick={add} disabled={!current}>
                                 <span className="material-symbols-rounded">add</span>
                                 Add to gallery
                             </button>
                         </footer>
+                        <DownloadSheet open={downloadOpen} title={`Download ${iconLabel} · ${recipe?.name ?? ''}`} options={downloadOptions} onClose={closeDownload} />
                     </>
                 )}
             </div>
