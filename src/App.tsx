@@ -18,7 +18,8 @@ import InfoPage from './components/InfoPage';
 import MeshGradientPage from './components/MeshGradientPage';
 import GeneratorDialog, { type GeneratedEntry } from './components/generator/GeneratorDialog';
 import { BEHAVIORS, BEHAVIOR_LABEL, type Behavior, type ShapeShifterDoc } from './generator/recipes';
-import { allowedBehaviors, classify, type BehaviorInfo } from './generator/playback';
+import { classify, type BehaviorInfo } from './generator/playback';
+import { animateLayout } from './layoutTransition';
 import { applyColorOverrides, useNeoShapeShifterUrl } from './export/neoShapeShifter';
 
 type InitialUiState = {
@@ -57,7 +58,7 @@ function parseInitialUiState(): InitialUiState {
         loop,
         icon: p.get('icon') || '',
         panel: p.get('panel') === '1',
-        behavior: (['loop', 'reverse', 'state'] as const).find(b => b === p.get('b')) ?? 'all',
+        behavior: (['loop', 'reverse'] as const).find(b => b === p.get('b')) ?? 'all',
     };
 }
 
@@ -66,7 +67,7 @@ export interface IconEntry {
     name: string;
     fileName: string;
     avd: AnimatedVectorDrawable;
-    /** Overrides the automatic behavior (e.g. a one-way State instead of an on/off toggle). */
+    /** Overrides the automatic behavior. */
     behavior?: Behavior;
 }
 
@@ -182,17 +183,24 @@ export default function App() {
 
     const selectIcon = useCallback((icon: IconEntry) => {
         if (selectedIcon?.id === icon.id) {
-            setPanelOpen(false);
-            setSelectedIcon(null);
-            setPlaying(false);
+            animateLayout(() => {
+                setPanelOpen(false);
+                setSelectedIcon(null);
+                setPlaying(false);
+            });
             return;
         }
-        setSelectedIcon(icon);
-        setCurrentTime(0);
-        setPlaying(icon.avd.animations.length > 0);
-        setColorOverrides(new Map());
-        setPanelOpen(true);
-    }, [selectedIcon]);
+        const open = () => {
+            setSelectedIcon(icon);
+            setCurrentTime(0);
+            setPlaying(icon.avd.animations.length > 0);
+            setColorOverrides(new Map());
+            setPanelOpen(true);
+        };
+        // Switching icons in an open panel changes no layout, so no transition.
+        if (panelOpen) open();
+        else animateLayout(open);
+    }, [selectedIcon, panelOpen]);
 
     const handleReversePreview = useCallback((avd: AnimatedVectorDrawable, name: string) => {
         const icon: IconEntry = {
@@ -222,9 +230,11 @@ export default function App() {
     const closeGenerator = useCallback(() => setGeneratorOpen(false), []);
 
     const closePanel = useCallback(() => {
-        setPanelOpen(false);
-        setSelectedIcon(null);
-        setPlaying(false);
+        animateLayout(() => {
+            setPanelOpen(false);
+            setSelectedIcon(null);
+            setPlaying(false);
+        });
     }, []);
 
     const handleTogglePlay = useCallback(() => {
@@ -349,7 +359,7 @@ export default function App() {
         }
     }, [activePage, searchQuery, behaviorFilter, loop, speed, selectedIcon, panelOpen]);
 
-    // Loop / Reverse / State for every icon, from its first and last frames.
+    // Loop / Reverse for every icon, from its first and last frames.
     const behaviorInfo = useMemo(() => {
         const map = new Map<string, BehaviorInfo>();
         for (const i of icons) map.set(i.id, classify(i.avd, i.behavior));
@@ -361,17 +371,12 @@ export default function App() {
     );
     const selectedBehavior = selectedInfo?.playback.behavior;
 
-    // Loop icons keep playing; Reverse and State icons play once and stop.
+    // Loop icons keep playing; Reverse icons play once and stop.
     useEffect(() => {
         if (!selectedBehavior) return;
         setReversed(false);
         setLoop(selectedBehavior === 'loop');
     }, [selectedIcon?.id, selectedBehavior]);
-
-    const setIconBehavior = useCallback((id: string, behavior: Behavior) => {
-        setIcons(prev => prev.map(i => (i.id === id ? { ...i, behavior } : i)));
-        setSelectedIcon(prev => (prev && prev.id === id ? { ...prev, behavior } : prev));
-    }, []);
 
     const neoProject = useMemo(() => {
         if (!selectedIcon) return null;
@@ -393,7 +398,7 @@ export default function App() {
         ? icons.filter(i => i.name.toLowerCase().includes(searchQuery.toLowerCase()))
         : icons;
     const behaviorCounts = useMemo(() => {
-        const c: Record<Behavior, number> = { loop: 0, reverse: 0, state: 0 };
+        const c: Record<Behavior, number> = { loop: 0, reverse: 0 };
         for (const i of searched) { const b = behaviorInfo.get(i.id)?.playback.behavior; if (b) c[b]++; }
         return c;
     }, [searched, behaviorInfo]);
@@ -595,31 +600,6 @@ export default function App() {
                                 disabled={false}
                             />
                         </div>
-
-                        {selectedInfo && selectedIcon.avd.animations.length > 0 && (
-                            <div className="detail-section behavior-section">
-                                <span className="player-stage-label">Behavior</span>
-                                <div className="gen-filter-row" role="radiogroup" aria-label="Behavior">
-                                    {BEHAVIORS.map(b => {
-                                        const ok = allowedBehaviors(selectedInfo.loopable).includes(b.value);
-                                        const selected = selectedBehavior === b.value;
-                                        return (
-                                            <button key={b.value} role="radio" aria-checked={selected} disabled={!ok}
-                                                title={ok ? b.hint : selectedInfo.loopable ? 'First and last frames match, so this icon loops.' : 'First and last frames differ, so it cannot loop seamlessly.'}
-                                                className={`gen-chip behavior-${b.value} ${selected ? 'selected' : ''}`}
-                                                onClick={() => setIconBehavior(selectedIcon.id, b.value)}>
-                                                <span className="material-symbols-rounded">{selected ? 'check' : b.symbol}</span>
-                                                {b.label}
-                                            </button>
-                                        );
-                                    })}
-                                </div>
-                                <p className="gen-hint">
-                                    {BEHAVIORS.find(b => b.value === selectedBehavior)?.hint}{' '}
-                                    {selectedInfo.loopable ? 'First and last frames match.' : `First and last frames differ (${selectedInfo.diff.toFixed(0)}% of pixels).`}
-                                </p>
-                            </div>
-                        )}
 
                         <div className="color-editor-box detail-section">
                             <ColorEditor

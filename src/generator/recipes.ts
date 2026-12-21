@@ -10,9 +10,8 @@ import type { Glyph, SymbolStyle } from './glyphs';
  * How an animated icon is used in an app.
  *   loop    – start and end frames match; repeats forever or replays on each tap
  *   reverse – on/off: plays forward, then backward on the next tap
- *   state   – one-way change from state A to state B
  */
-export type Behavior = 'loop' | 'reverse' | 'state';
+export type Behavior = 'loop' | 'reverse';
 export type LoopRepeat = 'forever' | 'tap';
 
 export interface Playback {
@@ -24,10 +23,9 @@ export interface Playback {
 export const BEHAVIORS: { value: Behavior; label: string; symbol: string; hint: string }[] = [
     { value: 'loop', label: 'Loop', symbol: 'repeat', hint: 'Start and end frames match: repeats forever or replays on each tap.' },
     { value: 'reverse', label: 'Reverse', symbol: 'swap_horiz', hint: 'On / off: plays forward, then backward on the next tap.' },
-    { value: 'state', label: 'State', symbol: 'arrow_right_alt', hint: 'One-way change from state A to state B.' },
 ];
 
-export const BEHAVIOR_LABEL: Record<Behavior, string> = { loop: 'Loop', reverse: 'Reverse', state: 'State' };
+export const BEHAVIOR_LABEL: Record<Behavior, string> = { loop: 'Loop', reverse: 'Reverse' };
 
 export function playbackLabel(p: Playback): string {
     return p.behavior === 'loop' ? (p.repeat === 'forever' ? 'Loop · forever' : 'Loop · on tap') : BEHAVIOR_LABEL[p.behavior];
@@ -207,7 +205,7 @@ export const slashRecipe: Recipe = {
             options: [{ value: 'tl', label: 'Top left' }, { value: 'br', label: 'Bottom right' }],
         },
     ],
-    supports: ['reverse', 'state'],
+    supports: ['reverse'],
     defaultPlayback: () => ({ behavior: 'reverse', repeat: 'tap' }),
     glyphs: ctx => [slashBase(ctx), `${slashBase(ctx)}_off`],
     build(ctx, [base, off], v) {
@@ -301,9 +299,9 @@ export const spinRecipe = transformRecipe({
         },
         easingParam(),
     ],
-    supports: ['loop', 'reverse', 'state'],
+    supports: ['loop', 'reverse'],
     defaultPlayback: v => (str(v, 'degrees') === '360' ? { behavior: 'loop', repeat: 'forever' } : { behavior: 'reverse', repeat: 'tap' }),
-    presets: { loop: { degrees: '360' }, reverse: { degrees: '180' }, state: { degrees: '90' } },
+    presets: { loop: { degrees: '360' }, reverse: { degrees: '180' } },
     animate(b, icon, v) {
         const deg = num(v, 'degrees') * (str(v, 'direction') === 'cw' ? 1 : -1);
         b.animate(icon, 'rotation', 0, num(v, 'duration'), 0, deg, str(v, 'easing'));

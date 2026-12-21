@@ -493,7 +493,7 @@ function BehaviorField({ playback, loopable, presets, onChange }: {
                 {allowed.length < BEHAVIORS.filter(b => allowed.includes(b.value) || presets?.[b.value]).length
                     ? ' Other behaviors adjust the parameters to fit.'
                     : !loopable ? ' Loop is off because the first and last frames differ.'
-                        : ' Reverse and State are off because the first and last frames match.'}
+                        : ' Reverse is off because the first and last frames match.'}
             </p>
         </div>
     );

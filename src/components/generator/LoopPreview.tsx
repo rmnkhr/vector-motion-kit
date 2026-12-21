@@ -49,14 +49,11 @@ export default function LoopPreview({ avd, playback, size, still }: LoopPreviewP
         const forever = behavior === 'loop' && repeat === 'forever';
         const cycle = behavior === 'reverse' ? 2 * (T + HOLD_MS)
             : forever ? T
-                : behavior === 'loop' ? T + 2 * HOLD_MS
-                    : T + 3 * HOLD_MS;
+                : T + 2 * HOLD_MS;
         const timeAt = (ms: number) => {
             const c = ms % cycle;
             if (forever) return c;
             if (behavior === 'loop') return Math.min(T, Math.max(0, c - HOLD_MS));
-            // state: rest on A, play to B, rest on B, then start over
-            if (behavior === 'state') return c < HOLD_MS ? 0 : Math.min(T, c - HOLD_MS);
             if (c < HOLD_MS) return 0;
             if (c < HOLD_MS + T) return c - HOLD_MS;
             if (c < 2 * HOLD_MS + T) return T;

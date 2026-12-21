@@ -3385,11 +3385,6 @@ a.btn-export-icon[aria-disabled="true"], a.gen-outlined-btn[aria-disabled="true"
   --behavior-container: var(--md-sys-color-primary-container);
   --behavior-on-container: var(--md-sys-color-on-primary-container);
 }
-.behavior-state {
-  --behavior-color: var(--md-sys-color-secondary);
-  --behavior-container: var(--md-sys-color-secondary-container);
-  --behavior-on-container: var(--md-sys-color-on-secondary-container);
-}
 .gen-chip[class*="behavior-"]:not(.behavior-all) > .material-symbols-rounded { color: var(--behavior-color); }
 .gen-chip[class*="behavior-"]:not(.behavior-all).selected {
   background: var(--behavior-container);
@@ -3400,14 +3395,6 @@ a.btn-export-icon[aria-disabled="true"], a.gen-outlined-btn[aria-disabled="true"
   background: var(--behavior-container);
   color: var(--behavior-on-container);
 }
-
-.behavior-section {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 14px;
-}
-.behavior-section .gen-hint { color: var(--md-sys-color-on-surface-variant); }
 /* Selected cards are primary-container already, so keep the badge readable there */
 .icon-card.selected .icon-behavior {
   background: var(--md-sys-color-surface-container-highest);
@@ -3509,3 +3496,76 @@ a.btn-export-icon[aria-disabled="true"], a.gen-outlined-btn[aria-disabled="true"
 }
 .btn-neo:hover { filter: brightness(1.1); }
 .btn-neo[aria-disabled="true"] { opacity: 0.38; pointer-events: none; }
+
+/* ─── Details panel: layout transition (see layoutTransition.ts) ─── */
+
+.details-panel.open {
+  view-transition-name: details-panel;
+}
+
+/* Keeps the button above the moving cards. */
+.gen-fab {
+  view-transition-name: gen-fab;
+}
+
+/* The panel slides over everything that moves underneath it. */
+::view-transition-group(details-panel) {
+  z-index: 10;
+}
+
+/* The view transition animates the panel; its own CSS transition would run twice. */
+.layout-transition .details-panel {
+  transition: none;
+}
+
+::view-transition-group(*) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* The rest of the page (header, filters, backgrounds) switches at once:
+   crossfading two layouts of the same text shows it twice. */
+::view-transition-old(root) {
+  animation: none;
+  opacity: 0;
+}
+
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-new(details-panel):only-child {
+  animation: panel-enter 460ms cubic-bezier(0.05, 0.7, 0.1, 1) both;
+  transform-origin: right center;
+}
+
+::view-transition-old(details-panel):only-child {
+  animation: panel-exit 240ms cubic-bezier(0.3, 0, 0.8, 0.15) both;
+  transform-origin: right center;
+}
+
+@keyframes panel-enter {
+  from { opacity: 0; transform: translateX(56px) scale(0.96); filter: blur(6px); }
+  40% { opacity: 1; }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+@keyframes panel-exit {
+  to { opacity: 0; transform: translateX(56px) scale(0.96); filter: blur(4px); }
+}
+
+/* Mobile: the panel is a bottom sheet, so it rises from the bottom. */
+@media (max-width: 980px) {
+  .gen-fab { view-transition-name: none; }
+  ::view-transition-new(details-panel):only-child { animation-name: sheet-enter; transform-origin: center bottom; }
+  ::view-transition-old(details-panel):only-child { animation-name: sheet-exit; transform-origin: center bottom; }
+}
+
+@keyframes sheet-enter {
+  from { opacity: 0; transform: translateY(40%); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes sheet-exit {
+  to { opacity: 0; transform: translateY(40%); }
+}

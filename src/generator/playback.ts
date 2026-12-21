@@ -35,7 +35,7 @@ export function endpointDiff(avd: AnimatedVectorDrawable): number {
 export const isLoopable = (avd: AnimatedVectorDrawable) => endpointDiff(avd) <= LOOP_DIFF_LIMIT;
 
 /** Behaviors that make sense for an animation, given whether its ends match. */
-export const allowedBehaviors = (loopable: boolean): Behavior[] => (loopable ? ['loop'] : ['reverse', 'state']);
+export const allowedBehaviors = (loopable: boolean): Behavior[] => (loopable ? ['loop'] : ['reverse']);
 
 export interface BehaviorInfo {
     playback: Playback;
@@ -45,7 +45,7 @@ export interface BehaviorInfo {
 
 /**
  * Classify an animation: matching first and last frames make a loop, otherwise
- * an on/off toggle (Reverse) unless the icon says it is a one-way State.
+ * an on/off toggle (Reverse).
  */
 export function classify(avd: AnimatedVectorDrawable, override?: Behavior): BehaviorInfo {
     const diff = avd.animations.length ? endpointDiff(avd) : 0;

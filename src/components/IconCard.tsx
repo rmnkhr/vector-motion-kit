@@ -5,7 +5,6 @@ import type { Behavior } from '../generator/recipes';
 const BEHAVIOR_BADGE: Record<Behavior, { symbol: string; label: string }> = {
     loop: { symbol: 'repeat', label: 'Loop' },
     reverse: { symbol: 'swap_horiz', label: 'Reverse' },
-    state: { symbol: 'arrow_right_alt', label: 'State' },
 };
 import { renderFrame } from '../engine/renderer';
 import { applyAnimations } from '../engine/animator';

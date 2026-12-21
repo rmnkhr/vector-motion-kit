@@ -69,7 +69,7 @@ export function buildBundle(input: BundleInput): { name: string; files: BundleFi
         endpointDiffPercent: Math.round(endpointDiff * 10) / 10,
         reversible: true,
         durationMs: duration,
-        states: slashStates ?? (isToggle || playback.behavior === 'state' ? { start: 'start', end: 'end' } : null),
+        states: slashStates ?? (isToggle ? { start: 'start', end: 'end' } : null),
         files: {
             forward: `res/drawable/avd_${base}.xml`,
             reverse: isToggle ? `res/drawable/avd_${reverse}.xml` : null,
@@ -162,33 +162,6 @@ fun ${fn}Toggle(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     IconToggleButton(checked = checked, onCheckedChange = onCheckedChange) {
         Icon(rememberAnimatedVectorPainter(image, atEnd = checked), contentDescription = null)
     }
-}
-\`\`\`
-`;
-    }
-
-    if (playback.behavior === 'state') {
-        return head + `## Behavior: State
-
-A one-way change from state A to state B. Start it when the state changes.
-
-### Views
-
-\`\`\`kotlin
-val avd = AnimatedVectorDrawableCompat.create(context, ${res})!!
-imageView.setImageDrawable(avd)
-// when the state changes:
-avd.start()
-\`\`\`
-
-### Compose
-
-\`\`\`kotlin
-@OptIn(ExperimentalAnimationGraphicsApi::class)
-@Composable
-fun ${fn}Icon(reached: Boolean) {
-    val image = AnimatedImageVector.animatedVectorResource(${res})
-    Icon(rememberAnimatedVectorPainter(image, atEnd = reached), contentDescription = null)
 }
 \`\`\`
 `;
