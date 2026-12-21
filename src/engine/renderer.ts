@@ -1,5 +1,4 @@
 import type { VectorDrawable, VNode, VGroup, VPath, VClipPath, ColorOverrides } from '../parser/types';
-import { parsePathData } from './pathParser';
 
 /**
  * Render the VectorDrawable onto a Canvas at its current state.
@@ -100,49 +99,9 @@ function drawPath(
 ) {
     if (!path.pathData) return;
 
-    const commands = parsePathData(path.pathData);
-    const path2d = new Path2D();
-
-    for (const cmd of commands) {
-        const a = cmd.args;
-        switch (cmd.command) {
-            case 'M':
-                path2d.moveTo(a[0], a[1]);
-                break;
-            case 'L':
-                path2d.lineTo(a[0], a[1]);
-                break;
-            case 'H':
-                path2d.lineTo(a[0], 0); // H should really use current Y - handled via absolute conversion
-                break;
-            case 'V':
-                path2d.lineTo(0, a[0]);
-                break;
-            case 'C':
-                path2d.bezierCurveTo(a[0], a[1], a[2], a[3], a[4], a[5]);
-                break;
-            case 'S': {
-                // Smooth cubic - we need to know the reflected control point
-                // Since path parser converts to absolute, we approximate with bezierCurveTo
-                // For simplicity, use the endpoint as control point (imperfect but functional)
-                path2d.bezierCurveTo(a[0], a[1], a[0], a[1], a[2], a[3]);
-                break;
-            }
-            case 'Q':
-                path2d.quadraticCurveTo(a[0], a[1], a[2], a[3]);
-                break;
-            case 'T': {
-                path2d.lineTo(a[0], a[1]); // Smooth quadratic approximation
-                break;
-            }
-            case 'A':
-                drawArc(path2d, a);
-                break;
-            case 'Z':
-                path2d.closePath();
-                break;
-        }
-    }
+    // The browser's own SVG path parser handles every command (T, S, A, H/V,
+    // relative forms) exactly; the old hand-rolled switch drew T and arcs as lines.
+    const path2d = new Path2D(path.pathData);
 
     // Determine colors (check overrides first, then defaultFillColor)
     let fillColor = path.fillColor;
@@ -221,43 +180,9 @@ function drawPath(
 function applyClipPath(ctx: CanvasRenderingContext2D, clipPath: VClipPath) {
     if (!clipPath.pathData) return;
 
-    const commands = parsePathData(clipPath.pathData);
-    const path2d = new Path2D();
-
-    for (const cmd of commands) {
-        const a = cmd.args;
-        switch (cmd.command) {
-            case 'M': path2d.moveTo(a[0], a[1]); break;
-            case 'L': path2d.lineTo(a[0], a[1]); break;
-            case 'C': path2d.bezierCurveTo(a[0], a[1], a[2], a[3], a[4], a[5]); break;
-            case 'Q': path2d.quadraticCurveTo(a[0], a[1], a[2], a[3]); break;
-            case 'A': drawArc(path2d, a); break;
-            case 'Z': path2d.closePath(); break;
-        }
-    }
+    const path2d = new Path2D(clipPath.pathData);
 
     ctx.clip(path2d);
-}
-
-// ─── Arc conversion (SVG arc → Canvas arc approximation) ───
-
-function drawArc(path2d: Path2D, args: number[]) {
-    // SVG arc: rx, ry, xAxisRotation, largeArcFlag, sweepFlag, x, y
-    const [rx, ry, xRotation, largeArc, sweep, x, y] = args;
-
-    if (rx === 0 || ry === 0) {
-        path2d.lineTo(x, y);
-        return;
-    }
-
-    // For simplicity, approximate arcs as a series of bezier curves
-    // This is a common technique used by SVG renderers
-    // We use the endpoint parameterization → center parameterization conversion
-
-    // For now, just use lineTo as a fallback
-    // In practice, most AVD animations don't heavily use arcs
-    // A more complete implementation would convert arc to bezier curves
-    path2d.lineTo(x, y);
 }
 
 // ─── Path length measurement ───

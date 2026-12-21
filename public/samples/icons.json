@@ -82,5 +82,9 @@
   {
     "file": "/samples/mic_to_mute.shapeshifter",
     "name": "Mic to Mute"
+  },
+  {
+    "file": "/samples/bell.shapeshifter",
+    "name": "Bell"
   }
 ]
