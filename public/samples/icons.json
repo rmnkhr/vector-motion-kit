@@ -86,5 +86,15 @@
   {
     "file": "/samples/bell.shapeshifter",
     "name": "Bell"
+  },
+  {
+    "name": "EQ to Close",
+    "animations": [
+      { "file": "/samples/eq_to_close_1.shapeshifter", "name": "Morph" },
+      { "file": "/samples/eq_to_close_2.shapeshifter", "name": "Morph + Spin" },
+      { "file": "/samples/eq_to_close_3.shapeshifter", "name": "Scissors" },
+      { "file": "/samples/eq_to_close_4.shapeshifter", "name": "Fold + Draw" },
+      { "file": "/samples/eq_to_close_5.shapeshifter", "name": "Shrink + Spin" }
+    ]
   }
 ]

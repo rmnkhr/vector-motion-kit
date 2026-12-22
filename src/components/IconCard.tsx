@@ -171,6 +171,9 @@ export default function IconCard({ icon, isSelected, onClick, behavior }: IconCa
                 className="icon-thumb"
             />
             <span className="icon-name">{icon.name}</span>
+            {icon.animations && (
+                <span className="icon-count" title={`${icon.animations.length} animations`}>{icon.animations.length}</span>
+            )}
             {behavior && (
                 <span className={`icon-behavior behavior-${behavior}`}>
                     <span className="material-symbols-rounded">{BEHAVIOR_BADGE[behavior].symbol}</span>

@@ -1,0 +1,177 @@
+{
+  "version": 1,
+  "layers": {
+    "vectorLayer": {
+      "id": "31",
+      "name": "eq_to_close_2",
+      "type": "vector",
+      "width": 24,
+      "height": 24,
+      "children": [
+        {
+          "id": "29",
+          "name": "root",
+          "type": "group",
+          "pivotX": 12,
+          "pivotY": 12,
+          "children": [
+            {
+              "id": "16",
+              "name": "bar_1",
+              "type": "path",
+              "pathData": "M 4 11 L 4 13",
+              "strokeColor": "#000000",
+              "strokeWidth": 2,
+              "strokeLinecap": "round"
+            },
+            {
+              "id": "17",
+              "name": "bar_2",
+              "type": "path",
+              "pathData": "M 8 7 L 8 17",
+              "strokeColor": "#000000",
+              "strokeWidth": 2,
+              "strokeLinecap": "round"
+            },
+            {
+              "id": "18",
+              "name": "bar_3",
+              "type": "path",
+              "pathData": "M 12 3 L 12 21",
+              "strokeColor": "#000000",
+              "strokeWidth": 2,
+              "strokeLinecap": "round"
+            },
+            {
+              "id": "19",
+              "name": "bar_4",
+              "type": "path",
+              "pathData": "M 16 7 L 16 17",
+              "strokeColor": "#000000",
+              "strokeWidth": 2,
+              "strokeLinecap": "round"
+            },
+            {
+              "id": "20",
+              "name": "bar_5",
+              "type": "path",
+              "pathData": "M 20 11 L 20 13",
+              "strokeColor": "#000000",
+              "strokeWidth": 2,
+              "strokeLinecap": "round"
+            }
+          ]
+        }
+      ]
+    },
+    "hiddenLayerIds": []
+  },
+  "timeline": {
+    "animation": {
+      "id": "32",
+      "name": "anim",
+      "duration": 500,
+      "blocks": [
+        {
+          "id": "21",
+          "layerId": "17",
+          "propertyName": "pathData",
+          "startTime": 0,
+          "endTime": 500,
+          "interpolator": "FAST_OUT_SLOW_IN",
+          "type": "path",
+          "fromValue": "M 8 7 L 8 17",
+          "toValue": "M 6.4 6.4 L 17.6 17.6"
+        },
+        {
+          "id": "22",
+          "layerId": "19",
+          "propertyName": "pathData",
+          "startTime": 0,
+          "endTime": 500,
+          "interpolator": "FAST_OUT_SLOW_IN",
+          "type": "path",
+          "fromValue": "M 16 7 L 16 17",
+          "toValue": "M 17.6 6.4 L 6.4 17.6"
+        },
+        {
+          "id": "23",
+          "layerId": "16",
+          "propertyName": "pathData",
+          "startTime": 0,
+          "endTime": 250,
+          "interpolator": "FAST_OUT_SLOW_IN",
+          "type": "path",
+          "fromValue": "M 4 11 L 4 13",
+          "toValue": "M 4 12 L 4 12"
+        },
+        {
+          "id": "24",
+          "layerId": "16",
+          "propertyName": "strokeAlpha",
+          "startTime": 0,
+          "endTime": 250,
+          "interpolator": "FAST_OUT_SLOW_IN",
+          "type": "number",
+          "fromValue": 1,
+          "toValue": 0
+        },
+        {
+          "id": "25",
+          "layerId": "18",
+          "propertyName": "pathData",
+          "startTime": 0,
+          "endTime": 250,
+          "interpolator": "FAST_OUT_SLOW_IN",
+          "type": "path",
+          "fromValue": "M 12 3 L 12 21",
+          "toValue": "M 12 12 L 12 12"
+        },
+        {
+          "id": "26",
+          "layerId": "18",
+          "propertyName": "strokeAlpha",
+          "startTime": 0,
+          "endTime": 250,
+          "interpolator": "FAST_OUT_SLOW_IN",
+          "type": "number",
+          "fromValue": 1,
+          "toValue": 0
+        },
+        {
+          "id": "27",
+          "layerId": "20",
+          "propertyName": "pathData",
+          "startTime": 0,
+          "endTime": 250,
+          "interpolator": "FAST_OUT_SLOW_IN",
+          "type": "path",
+          "fromValue": "M 20 11 L 20 13",
+          "toValue": "M 20 12 L 20 12"
+        },
+        {
+          "id": "28",
+          "layerId": "20",
+          "propertyName": "strokeAlpha",
+          "startTime": 0,
+          "endTime": 250,
+          "interpolator": "FAST_OUT_SLOW_IN",
+          "type": "number",
+          "fromValue": 1,
+          "toValue": 0
+        },
+        {
+          "id": "30",
+          "layerId": "29",
+          "propertyName": "rotation",
+          "startTime": 0,
+          "endTime": 500,
+          "interpolator": "FAST_OUT_SLOW_IN",
+          "type": "number",
+          "fromValue": 0,
+          "toValue": 90
+        }
+      ]
+    }
+  }
+}

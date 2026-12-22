@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "layers": {
+    "vectorLayer": {
+      "id": "87",
+      "name": "eq_to_close_5",
+      "type": "vector",
+      "width": 24,
+      "height": 24,
+      "children": [
+        {
+          "id": "78",
+          "name": "eq",
+          "type": "group",
+          "pivotX": 12,
+          "pivotY": 12,
+          "children": [
+            {
+              "id": "73",
+              "name": "bar_1",
+              "type": "path",
+              "pathData": "M 4 11 L 4 13",
+              "strokeColor": "#000000",
+              "strokeWidth": 2,
+              "strokeLinecap": "round"
+            },
+            {
+              "id": "74",
+              "name": "bar_2",
+              "type": "path",
+              "pathData": "M 8 7 L 8 17",
+              "strokeColor": "#000000",
+              "strokeWidth": 2,
+              "strokeLinecap": "round"
+            },
+            {
+              "id": "75",
+              "name": "bar_3",
+              "type": "path",
+              "pathData": "M 12 3 L 12 21",
+              "strokeColor": "#000000",
+              "strokeWidth": 2,
+              "strokeLinecap": "round"
+            },
+            {
+              "id": "76",
+              "name": "bar_4",
+              "type": "path",
+              "pathData": "M 16 7 L 16 17",
+              "strokeColor": "#000000",
+              "strokeWidth": 2,
+              "strokeLinecap": "round"
+            },
+            {
+              "id": "77",
+              "name": "bar_5",
+              "type": "path",
+              "pathData": "M 20 11 L 20 13",
+              "strokeColor": "#000000",
+              "strokeWidth": 2,
+              "strokeLinecap": "round"
+            }
+          ]
+        },
+        {
+          "id": "81",
+          "name": "x",
+          "type": "group",
+          "pivotX": 12,
+          "pivotY": 12,
+          "children": [
+            {
+              "id": "79",
+              "name": "x_a",
+              "type": "path",
+              "pathData": "M 6.4 6.4 L 17.6 17.6",
+              "strokeColor": "#000000",
+              "strokeWidth": 2,
+              "strokeLinecap": "round"
+            },
+            {
+              "id": "80",
+              "name": "x_b",
+              "type": "path",
+              "pathData": "M 17.6 6.4 L 6.4 17.6",
+              "strokeColor": "#000000",
+              "strokeWidth": 2,
+              "strokeLinecap": "round"
+            }
+          ],
+          "scaleX": 0,
+          "scaleY": 0,
+          "rotation": -90
+        }
+      ]
+    },
+    "hiddenLayerIds": []
+  },
+  "timeline": {
+    "animation": {
+      "id": "88",
+      "name": "anim",
+      "duration": 500,
+      "blocks": [
+        {
+          "id": "82",
+          "layerId": "78",
+          "propertyName": "scaleX",
+          "startTime": 0,
+          "endTime": 250,
+          "interpolator": "FAST_OUT_LINEAR_IN",
+          "type": "number",
+          "fromValue": 1,
+          "toValue": 0
+        },
+        {
+          "id": "83",
+          "layerId": "78",
+          "propertyName": "scaleY",
+          "startTime": 0,
+          "endTime": 250,
+          "interpolator": "FAST_OUT_LINEAR_IN",
+          "type": "number",
+          "fromValue": 1,
+          "toValue": 0
+        },
+        {
+          "id": "84",
+          "layerId": "81",
+          "propertyName": "scaleX",
+          "startTime": 167,
+          "endTime": 500,
+          "interpolator": "OVERSHOOT",
+          "type": "number",
+          "fromValue": 0,
+          "toValue": 1
+        },
+        {
+          "id": "85",
+          "layerId": "81",
+          "propertyName": "scaleY",
+          "startTime": 167,
+          "endTime": 500,
+          "interpolator": "OVERSHOOT",
+          "type": "number",
+          "fromValue": 0,
+          "toValue": 1
+        },
+        {
+          "id": "86",
+          "layerId": "81",
+          "propertyName": "rotation",
+          "startTime": 167,
+          "endTime": 500,
+          "interpolator": "FAST_OUT_SLOW_IN",
+          "type": "number",
+          "fromValue": -90,
+          "toValue": 0
+        }
+      ]
+    }
+  }
+}

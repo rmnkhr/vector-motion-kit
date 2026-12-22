@@ -99,6 +99,18 @@ Icons live in `public/samples/` as `.shapeshifter` files (ShapeShifter JSON) and
    }
    ```
 
+   An icon with several animations is one entry; its card shows the count and the player shows a chip for each:
+
+   ```json
+   {
+     "name": "Your Icon",
+     "animations": [
+       { "file": "/samples/your_icon_1.shapeshifter", "name": "Morph" },
+       { "file": "/samples/your_icon_2.shapeshifter", "name": "Spin" }
+     ]
+   }
+   ```
+
 3. Run `npm run dev` — it appears in the gallery and is searchable by name.
 
 > **Tip:** You don't even need to add it to the repo to try it — just drag a `.shapeshifter` or AVD `.xml` file onto the gallery to preview it instantly.

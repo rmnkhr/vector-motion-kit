@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "layers": {
+    "vectorLayer": {
+      "id": "14",
+      "name": "eq_to_close_1",
+      "type": "vector",
+      "width": 24,
+      "height": 24,
+      "children": [
+        {
+          "id": "1",
+          "name": "bar_1",
+          "type": "path",
+          "pathData": "M 4 11 L 4 13",
+          "strokeColor": "#000000",
+          "strokeWidth": 2,
+          "strokeLinecap": "round"
+        },
+        {
+          "id": "2",
+          "name": "bar_2",
+          "type": "path",
+          "pathData": "M 8 7 L 8 17",
+          "strokeColor": "#000000",
+          "strokeWidth": 2,
+          "strokeLinecap": "round"
+        },
+        {
+          "id": "3",
+          "name": "bar_3",
+          "type": "path",
+          "pathData": "M 12 3 L 12 21",
+          "strokeColor": "#000000",
+          "strokeWidth": 2,
+          "strokeLinecap": "round"
+        },
+        {
+          "id": "4",
+          "name": "bar_4",
+          "type": "path",
+          "pathData": "M 16 7 L 16 17",
+          "strokeColor": "#000000",
+          "strokeWidth": 2,
+          "strokeLinecap": "round"
+        },
+        {
+          "id": "5",
+          "name": "bar_5",
+          "type": "path",
+          "pathData": "M 20 11 L 20 13",
+          "strokeColor": "#000000",
+          "strokeWidth": 2,
+          "strokeLinecap": "round"
+        }
+      ]
+    },
+    "hiddenLayerIds": []
+  },
+  "timeline": {
+    "animation": {
+      "id": "15",
+      "name": "anim",
+      "duration": 500,
+      "blocks": [
+        {
+          "id": "6",
+          "layerId": "2",
+          "propertyName": "pathData",
+          "startTime": 0,
+          "endTime": 500,
+          "interpolator": "FAST_OUT_SLOW_IN",
+          "type": "path",
+          "fromValue": "M 8 7 L 8 17",
+          "toValue": "M 6.4 6.4 L 17.6 17.6"
+        },
+        {
+          "id": "7",
+          "layerId": "4",
+          "propertyName": "pathData",
+          "startTime": 0,
+          "endTime": 500,
+          "interpolator": "FAST_OUT_SLOW_IN",
+          "type": "path",
+          "fromValue": "M 16 7 L 16 17",
+          "toValue": "M 17.6 6.4 L 6.4 17.6"
+        },
+        {
+          "id": "8",
+          "layerId": "1",
+          "propertyName": "pathData",
+          "startTime": 0,
+          "endTime": 300,
+          "interpolator": "FAST_OUT_SLOW_IN",
+          "type": "path",
+          "fromValue": "M 4 11 L 4 13",
+          "toValue": "M 4 12 L 4 12"
+        },
+        {
+          "id": "9",
+          "layerId": "1",
+          "propertyName": "strokeAlpha",
+          "startTime": 0,
+          "endTime": 300,
+          "interpolator": "FAST_OUT_SLOW_IN",
+          "type": "number",
+          "fromValue": 1,
+          "toValue": 0
+        },
+        {
+          "id": "10",
+          "layerId": "3",
+          "propertyName": "pathData",
+          "startTime": 0,
+          "endTime": 300,
+          "interpolator": "FAST_OUT_SLOW_IN",
+          "type": "path",
+          "fromValue": "M 12 3 L 12 21",
+          "toValue": "M 12 12 L 12 12"
+        },
+        {
+          "id": "11",
+          "layerId": "3",
+          "propertyName": "strokeAlpha",
+          "startTime": 0,
+          "endTime": 300,
+          "interpolator": "FAST_OUT_SLOW_IN",
+          "type": "number",
+          "fromValue": 1,
+          "toValue": 0
+        },
+        {
+          "id": "12",
+          "layerId": "5",
+          "propertyName": "pathData",
+          "startTime": 0,
+          "endTime": 300,
+          "interpolator": "FAST_OUT_SLOW_IN",
+          "type": "path",
+          "fromValue": "M 20 11 L 20 13",
+          "toValue": "M 20 12 L 20 12"
+        },
+        {
+          "id": "13",
+          "layerId": "5",
+          "propertyName": "strokeAlpha",
+          "startTime": 0,
+          "endTime": 300,
+          "interpolator": "FAST_OUT_SLOW_IN",
+          "type": "number",
+          "fromValue": 1,
+          "toValue": 0
+        }
+      ]
+    }
+  }
+}

@@ -69,6 +69,15 @@ export interface IconEntry {
     avd: AnimatedVectorDrawable;
     /** Overrides the automatic behavior. */
     behavior?: Behavior;
+    /** This animation's own name, when the icon has several. */
+    animationName?: string;
+    /** Every animation of this icon, itself included. */
+    animations?: IconEntry[];
+}
+
+/** True when both entries are the same icon, whichever of its animations they hold. */
+function isSameIcon(a: IconEntry | null, b: IconEntry): boolean {
+    return !!a && (a.id === b.id || !!a.animations?.some(i => i.id === b.id));
 }
 
 export default function App() {
@@ -92,7 +101,8 @@ export default function App() {
     // Load built-in samples on mount
     useEffect(() => {
         const loadSamples = async () => {
-            type SampleEntry = { file: string; name: string; behavior?: Behavior };
+            type SampleFile = { file: string; name: string; behavior?: Behavior };
+            type SampleEntry = SampleFile | { name: string; animations: SampleFile[] };
             let sampleFiles: SampleEntry[] = [];
 
             try {
@@ -107,24 +117,41 @@ export default function App() {
                 ];
             }
 
-            const loaded: IconEntry[] = [];
-            for (const sample of sampleFiles) {
+            const loadFile = async (sample: SampleFile): Promise<IconEntry | null> => {
                 try {
                     const resp = await fetch(sample.file);
-                    if (!resp.ok) continue;
+                    if (!resp.ok) return null;
                     const text = await resp.text();
                     const ext = sample.file.split('.').pop()?.toLowerCase();
                     const avd = ext === 'xml' ? parseAvdXml(text) : parseShapeShifterJson(text);
-                    loaded.push({
+                    return {
                         id: sample.file,
                         name: sample.name,
                         fileName: sample.file.split('/').pop() || '',
                         avd,
                         behavior: sample.behavior,
-                    });
+                    };
                 } catch (e) {
                     console.warn(`Failed to load sample ${sample.file}:`, e);
+                    return null;
                 }
+            };
+
+            const loaded: IconEntry[] = [];
+            for (const sample of sampleFiles) {
+                if (!('animations' in sample)) {
+                    const icon = await loadFile(sample);
+                    if (icon) loaded.push(icon);
+                    continue;
+                }
+                // One icon with several animations: its card shows the first one.
+                const animations: IconEntry[] = [];
+                for (const file of sample.animations) {
+                    const icon = await loadFile(file);
+                    if (icon) animations.push({ ...icon, name: sample.name, animationName: file.name });
+                }
+                if (animations.length > 1) animations.forEach(i => { i.animations = animations; });
+                if (animations.length > 0) loaded.push(animations[0]);
             }
             setIcons(loaded);
         };
@@ -182,7 +209,7 @@ export default function App() {
 
 
     const selectIcon = useCallback((icon: IconEntry) => {
-        if (selectedIcon?.id === icon.id) {
+        if (isSameIcon(selectedIcon, icon)) {
             animateLayout(() => {
                 setPanelOpen(false);
                 setSelectedIcon(null);
@@ -201,6 +228,14 @@ export default function App() {
         if (panelOpen) open();
         else animateLayout(open);
     }, [selectedIcon, panelOpen]);
+
+    // Another animation of the open icon: same panel, played from the start.
+    const selectAnimation = useCallback((icon: IconEntry) => {
+        setSelectedIcon(icon);
+        setCurrentTime(0);
+        setPlaying(icon.avd.animations.length > 0);
+        setColorOverrides(new Map());
+    }, []);
 
     const handleReversePreview = useCallback((avd: AnimatedVectorDrawable, name: string) => {
         const icon: IconEntry = {
@@ -325,7 +360,7 @@ export default function App() {
         if (!pendingIconId || icons.length === 0) return;
 
         const normalized = pendingIconId.toLowerCase();
-        const matched = icons.find(icon =>
+        const matched = icons.flatMap(icon => icon.animations ?? [icon]).find(icon =>
             icon.id.toLowerCase() === normalized ||
             icon.fileName.toLowerCase() === normalized ||
             icon.name.toLowerCase().replace(/[^a-z0-9]+/g, '_') === normalized,
@@ -395,7 +430,8 @@ export default function App() {
     ];
 
     const searched = searchQuery
-        ? icons.filter(i => i.name.toLowerCase().includes(searchQuery.toLowerCase()))
+        ? icons.filter(i => [i.name, ...(i.animations ?? []).map(a => a.animationName ?? '')]
+            .some(n => n.toLowerCase().includes(searchQuery.toLowerCase())))
         : icons;
     const behaviorCounts = useMemo(() => {
         const c: Record<Behavior, number> = { loop: 0, reverse: 0 };
@@ -497,7 +533,7 @@ export default function App() {
                                     <IconCard
                                         key={icon.id}
                                         icon={icon}
-                                        isSelected={selectedIcon?.id === icon.id}
+                                        isSelected={isSameIcon(selectedIcon, icon)}
                                         behavior={behaviorInfo.get(icon.id)?.playback.behavior}
                                         onClick={() => selectIcon(icon)}
                                     />
@@ -555,6 +591,18 @@ export default function App() {
 
                 {selectedIcon && (
                     <>
+                        {selectedIcon.animations && (
+                            <div className="animation-chips" role="radiogroup" aria-label="Animation">
+                                {selectedIcon.animations.map(a => (
+                                    <button key={a.id} role="radio" aria-checked={a.id === selectedIcon.id}
+                                        className={`gen-chip ${a.id === selectedIcon.id ? 'selected' : ''}`}
+                                        onClick={() => selectAnimation(a)}>
+                                        {a.animationName}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+
                         <div className="player-stage detail-section">
                             <div className="player-stage-header">
                                 <div>
@@ -626,7 +674,7 @@ export default function App() {
                                 Edit in Neo
                             </a>
                         </div>
-                        <DownloadSheet open={downloadOpen} title={`Download ${selectedIcon.name}`} options={downloadOptions} onClose={closeDownload} />
+                        <DownloadSheet open={downloadOpen} title={`Download ${selectedIcon.name}${selectedIcon.animationName ? ` · ${selectedIcon.animationName}` : ''}`} options={downloadOptions} onClose={closeDownload} />
                     </>
                 )}
             </div>
