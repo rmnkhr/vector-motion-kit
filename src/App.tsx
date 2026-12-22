@@ -137,23 +137,18 @@ export default function App() {
                 }
             };
 
-            const loaded: IconEntry[] = [];
-            for (const sample of sampleFiles) {
-                if (!('animations' in sample)) {
-                    const icon = await loadFile(sample);
-                    if (icon) loaded.push(icon);
-                    continue;
-                }
+            // Fetch everything at once; the manifest's order is kept.
+            const loaded = await Promise.all(sampleFiles.map(async (sample): Promise<IconEntry | null> => {
+                if (!('animations' in sample)) return loadFile(sample);
                 // One icon with several animations: its card shows the first one.
-                const animations: IconEntry[] = [];
-                for (const file of sample.animations) {
-                    const icon = await loadFile(file);
-                    if (icon) animations.push({ ...icon, name: sample.name, animationName: file.name });
-                }
+                const files = await Promise.all(sample.animations.map(loadFile));
+                const animations = files
+                    .filter((i): i is IconEntry => i !== null)
+                    .map((i): IconEntry => ({ ...i, name: sample.name, animationName: i.name }));
                 if (animations.length > 1) animations.forEach(i => { i.animations = animations; });
-                if (animations.length > 0) loaded.push(animations[0]);
-            }
-            setIcons(loaded);
+                return animations[0] ?? null;
+            }));
+            setIcons(loaded.filter((i): i is IconEntry => i !== null));
         };
 
         loadSamples();
